@@ -1,0 +1,48 @@
+package com.example.myProject;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class BoardService {
+    private final BoardRepository boardRepository;
+
+    @Transactional
+    public Board findById(Long id) {
+        return boardRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("게시글이 없습니다."));
+    }
+
+    @Transactional
+    public Page<Board> searchBoardListByKeyword(String keyword, Pageable pageable) {
+        return boardRepository.searchByKeyword(keyword, pageable);
+    }
+
+    @Transactional
+    public void createBoard(BoardDto boardDto) {
+        Board board = new Board(boardDto.getTitle(), boardDto.getAuthor(), boardDto.getContent());
+        boardRepository.save(board);
+    }
+
+    @Transactional
+    public void updateBoard(BoardDto boardDto) {
+        Board board = findById(boardDto.getId());
+
+        board.update(boardDto.getTitle(), boardDto.getContent());
+    }
+
+    public Page<Board> getBoardList(Pageable pageable) {
+        return boardRepository.findAll(pageable);
+    }
+
+    @Transactional
+    public void deleteBoard(Long id) {
+        boardRepository.deleteById(id);
+    }
+}
+
