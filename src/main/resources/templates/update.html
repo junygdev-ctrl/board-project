@@ -16,7 +16,7 @@
         <div class="form-group">
             <label for="author">작성자</label>
             <input type="text" th:field="*{author}" placeholder="이름을 입력하세요" readonly>
-        </div>
+        </div> <!-- th:field="*{title}" 를 사용하면 자동으로 id="title" 속성이 생성되어 label과 연결. -->
 
         <div class="form-group">
             <label for="title">제목</label>
