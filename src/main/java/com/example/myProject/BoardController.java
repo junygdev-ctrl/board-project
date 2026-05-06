@@ -42,10 +42,8 @@ public class BoardController {
         // 1. 페이지 요청 정보(Pageable) 생성
         Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("id").descending());
 
-        // 2. 서비스를 통해 페이징된 데이터 가져오기 (결과 바구니는 Page 타입입니다!)
-        Page<Board> boardPage;
-
-        boardPage = boardService.searchBoardListByKeyword(keyword, pageable);
+        // 2. 서비스를 통해 페이징된 데이터 가져오기 (결과 바구니는 Page 타입입니다.)
+        Page<Board> boardPage = boardService.searchBoardListByKeyword(keyword, pageable);
 
         // 3. 모델에 담기
         model.addAttribute("boards", boardPage);
@@ -58,10 +56,11 @@ public class BoardController {
 //    (위 Page 인터페이스는 이를 구현 한 PageImpl이라는 클래스에 의해 구현됨)
 //    (interface) Pageable: "몇 번째 페이지를, 몇 개씩 가져올 것인가"에 대한 요청서입니다.
 
-    @GetMapping("board/view/{id}")
+    @GetMapping("/board/view/{id}")
     public String view(@PathVariable Long id, Model model) {
         Board board = boardService.findById(id);
-        model.addAttribute("board", board);
+        BoardDto boardDto = BoardDto.from(board);
+        model.addAttribute("board", boardDto);
         return "view";
     }
 
