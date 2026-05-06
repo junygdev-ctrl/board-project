@@ -1,4 +1,55 @@
 package com.example.myProject;
 
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice  // ← 모든 Controller에 적용
 public class GlobalExceptionHandler {
+// 역할: { 자바 예외 객체 -> JSON 형식의 응답 바디 + HTTP 상태 코드 (500) } 변환
+
+    @ExceptionHandler(IllegalArgumentException.class)  // <- 어떤 예외를 처리할지 지정
+    // .class: 하단부 참조
+    public ResponseEntity<ErrorResponse> handleBoardNotFound(IllegalArgumentException e) { // 예외를 HTTP 응답으로 변환
+        // ResponseEntity: Spring에서 제공하는 HTTP 응답을 나타내는 클래스이며, HTTP 상태 코드, 헤더, 바디로 이루어져 있음
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)  // 500 상태 코드
+                .body(new ErrorResponse(e.getMessage()));  // 응답 본문에 ErrorResponse 객체 저장
+    }
 }
+
+@Getter
+class ErrorResponse {
+// HttpMessageConverter가 이 객체를 확인하여 JSON 포맷으로 변환
+    private final String message;
+
+    public ErrorResponse(String message) {
+        this.message = message;
+    }
+}
+
+/*
+* ~.class: ~ 클래스가 어떻게 생겼는지 정의하고 있는 '메타 데이터(설계도) 객체
+* 어노테이션은 컴파일 타임에 처리되므로, 어노테이션 어트리뷰트로 컴파일 타임 상수 혹은 클래스 정보 자체(.class)를 필요로 함
+* .class는 타입을 객체화(reify)해서 런타임에 접근 가능하도록 만드는 메커니즘
+*
+┌─────────────────────────────────────────────┐
+│        ResponseEntity<ErrorResponse>        │
+├─────────────────────────────────────────────┤
+│                                             │
+│  ┌─ HTTP Status (상태 코드)                   │
+│  │  └─→ INTERNAL_SERVER_ERROR (500)         │
+│  │                                          │
+│  ├─ Headers (응답 헤더)                       │
+│  │  └─→ Content-Type: application/json      │
+│  │                                          │
+│  └─ Body (응답 본문)                          │
+│     └─→ ErrorResponse 객체                   │
+│        { "message": "예외 메시지" }           │
+│                                             │
+└─────────────────────────────────────────────┘
+                      ↓
+         HTTP 응답으로 클라이언트에 전송
+*
+*/
