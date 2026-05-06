@@ -8,7 +8,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
 import static com.example.myProject.QBoard.board;
-// QBoard는 QueryDSL이 자동으로 생성한 메타데이터 클래스이며, board는 그 안에 정의된 정적 필드임.
+// QBoard는 QueryDSL이 자동으로 생성한 메타데이터 클래스이며, board는 그 안에 정의된 정적 필드.
+// board: QBoard 안에 정의된 정적 필드로, Database 테이블 구조를 Java 객체로 표현한 메타데이터 모델.
 // Gradle 빌드 시 Board 엔티티로부터 자동으로 생성되므로, 코드에서 직접 정의할 필요 없이 임포트해서 바로 사용할 수 있음.
 
 import java.util.List;
