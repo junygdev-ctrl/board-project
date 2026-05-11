@@ -29,3 +29,6 @@ desktop.ini
 
 # --- [Etc] ---
 .env             # 보안이 필요한 환경 변수
+
+# --- [Local] ---
+NOTES.md
