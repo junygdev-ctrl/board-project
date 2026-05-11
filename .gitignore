@@ -10,7 +10,7 @@ gradle-app.setting
 # --- [IntelliJ / IDE] ---
 .idea/
 *.iml
-out/             # 인텔리제이 빌드 결과물 (꼭 제외해야 함!)
+out/             # 인텔리제이 빌드 결과물
 gen/
 .classpath
 .project
@@ -28,4 +28,4 @@ Thumbs.db
 desktop.ini
 
 # --- [Etc] ---
-.env             # 보안이 필요한 환경 변수 (나중에 쓰실 수 있어요!)
+.env             # 보안이 필요한 환경 변수
