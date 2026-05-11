@@ -22,7 +22,7 @@ public class BoardRepositoryCustomImpl implements BoardRepositoryCustom {
     public Page<Board> searchByKeyword(String keyword, Pageable pageable) {
         // 1. 조건에 맞는 데이터 목록(Content)
         // QueryDSL이 아래 로직을 JPQL로 변환 후 Hibernate에게 전달.
-        // Hibernate가 전달받은 JPQL을 SQL로 변환하여 DB에 요청
+        // Hibernate가 전달받은 JPQL을 SQL로 변환하여 JDBC를 통해 DB에 요청
         List<Board> content = queryFactory
                 .selectFrom(board)             // 1. "Board 테이블에서 데이터를 찾을 건데,"
                 .where(titleOrAuthorContains(keyword)) // 2. "검색 조건은 이거야."
