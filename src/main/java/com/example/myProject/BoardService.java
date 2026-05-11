@@ -34,6 +34,13 @@ public class BoardService {
         Board board = findById(boardDto.getId());
 
         board.update(boardDto.getTitle(), boardDto.getContent());
+        /* 트랜잭션 커밋 직전 "더티 체킹" 수행
+
+         <흐름 정리>
+         1. Hibernate: - Entity 객체의 변경사항 감지 (Dirty Checking)
+                       - 변경된 속성을 기반으로 UPDATE SQL 생성
+         2. Spring Transaction Manager: 트랜잭션 커밋 시 JDBC를 통해 DB에 전송
+        */
     }
 
     public Page<Board> getBoardList(Pageable pageable) {
