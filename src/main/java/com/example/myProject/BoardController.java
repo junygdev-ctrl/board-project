@@ -72,6 +72,7 @@ public class BoardController {
 
         boardService.createBoard(boardDto);
         return "redirect:/board/list";
+        // 브라우저가 자동으로 "/board/list"로 GET 요청
     }
 
     @PostMapping("/board/update")
