@@ -1,0 +1,265 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #1f2937;
+}
+
+a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+main.container {
+    width: min(1100px, calc(100% - 32px));
+    margin: 40px auto;
+    padding: 0;
+}
+
+.page-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    padding: 32px;
+    backdrop-filter: blur(8px);
+}
+
+.page-header {
+    color: #ffffff;
+    margin-bottom: 22px;
+}
+
+.page-header h1,
+.page-header h2 {
+    margin: 0 0 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.page-header p {
+    margin: 0;
+    opacity: 0.92;
+}
+
+.card-title {
+    margin: 0 0 22px;
+    font-size: 1.8rem;
+    color: #111827;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label,
+.field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #374151;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+}
+
+textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+button,
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+button:hover,
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+button:active,
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary,
+.btn-submit,
+button[type="submit"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(102, 126, 234, 0.28);
+}
+
+.btn-secondary {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: #667eea;
+    box-shadow: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.toolbar,
+.list-actions,
+.pagination,
+.form-actions,
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.toolbar,
+.list-actions {
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid rgba(209, 213, 219, 0.8);
+    background: #fff;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+thead th {
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 700;
+    text-align: left;
+}
+
+th, td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.pagination {
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.page-info {
+    text-align: center;
+    margin-top: 12px;
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 20px;
+    color: #4b5563;
+}
+
+.detail-content {
+    padding: 20px;
+    border-radius: 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    min-height: 180px;
+}
+
+.muted {
+    color: #6b7280;
+}
+
+@media (max-width: 768px) {
+    main.container {
+        width: min(100% - 20px, 1100px);
+        margin: 20px auto;
+    }
+
+    .page-card {
+        padding: 22px;
+        border-radius: 16px;
+    }
+
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar,
+    .list-actions,
+    .form-actions,
+    .detail-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    button,
+    .btn {
+        width: 100%;
+    }
+}
+
