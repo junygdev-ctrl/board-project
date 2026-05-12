@@ -15,7 +15,7 @@ a:hover { text-decoration: underline; }
 main.container { width: min(1100px, calc(100% - 32px)); margin: 40px auto; padding: 0; }
 
 /* Index-specific layout */
-.wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .content { color: white; }
 .content h1 { font-size: 3em; margin-bottom: 20px; font-weight: 700; }
 .content p { font-size: 1.2em; line-height: 1.6; margin-bottom: 30px; opacity: 0.95; }
@@ -23,11 +23,11 @@ main.container { width: min(1100px, calc(100% - 32px)); margin: 40px auto; paddi
 .features li { font-size: 1.1em; margin-bottom: 15px; display: flex; align-items: center; }
 .features li:before { content: "✓"; display: inline-block; width: 30px; height: 30px; background-color: rgba(255,255,255,0.2); border-radius: 50%; text-align: center; line-height: 30px; margin-right: 15px; font-weight: bold; }
 
-.auth-section { background: white; border-radius: 10px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.auth-section { background: white; border-radius: 10px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); min-height: 550px; margin-top: 30px; }
 .tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid #eee; }
 .tab-btn { flex: 1; padding: 15px; background: none; border: none; font-size: 1.1em; font-weight: 600; color: #999; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.3s ease; }
 .tab-btn.active { color: #667eea; border-bottom-color: #667eea; }
-.tab-content { display: none; }
+.tab-content { display: none; min-height: 280px; }
 .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -42,6 +42,12 @@ main.container { width: min(1100px, calc(100% - 32px)); margin: 40px auto; paddi
 
 .form-group { margin-bottom: 18px; }
 label { display:block; margin-bottom:8px; font-weight:600; color:#ffffff; }
+
+/* auth-section uses a white background, so labels there should be dark */
+.auth-section label { color: #111827; }
+
+/* When using page-card inside auth-section, keep it visually flat (no nested card) */
+.auth-section .page-card { background: transparent; box-shadow: none; padding: 0; }
 
 input[type="text"], input[type="password"], textarea {
   width: 100%; padding: 13px 14px; border: 1.5px solid #d1d5db; border-radius: 12px; font-size: 1rem; font-family: inherit; background: #fff; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
