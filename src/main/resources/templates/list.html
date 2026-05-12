@@ -1,62 +1,66 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판 목록</title>
+    <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
 </head>
 <body>
 <main class="container">
+    <section class="page-header">
+        <h1>게시글 목록</h1>
+        <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
+    </section>
 
-    <h2>게시글 목록</h2>
+    <section class="page-card">
+        <div class="list-actions">
+            <a href="/board/write" class="btn btn-primary">글쓰기</a>
+        </div>
 
-    <a href="/board/write">
-        <button>글쓰기</button>
-    </a>
-
-    <form action="/board/list" method="get" style="margin-top: 10px;">
-        <input type="text" name="keyword" th:value="${keyword}" placeholder="제목 또는 작성자 검색">
-        <button type="submit">검색</button>
-    </form>
-
-    <table>
-        <thead>
-        <tr>
-            <th>번호</th>
-            <th>제목</th>
-            <th>작성자</th>
-            <th>삭제</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="board : ${boards}">
-            <td th:text="${board.id}">1</td>
-            <td>
-                <a th:href="@{/board/view/{id}(id=${board.id})}" th:text="${board.title}">제목</a>
-            </td>
-            <td th:text="${board.author}">작성자</td>
-            <td>
-                <form action="/board/delete" method="post">
-                    <div>
-                        <input type="hidden" name="id" th:value="${board.id}">
-                        <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" style="color: red"
-                                class="btn-delete">게시글 삭제
-                        </button>
-                    </div>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-
-    <div>
-        <form action="/board/list" method="get">
-            <input type="hidden" name="keyword" th:value="${keyword}">
-            <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}">이전</button>
-            <button type="submit" name="page" th:value="${boards.number + 1}" th:disabled="${boards.last}">다음</button>
+        <form action="/board/list" method="get" class="search-form">
+            <label for="keyword" class="muted" style="position:absolute;left:-9999px;">검색어</label>
+            <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="제목 또는 작성자 검색">
+            <button type="submit" class="btn-submit">검색</button>
         </form>
-    </div>
-    <div th:text="|${boards.number + 1} / ${boards.totalPages}|"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>삭제</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="board : ${boards}">
+                    <td th:text="${board.id}">1</td>
+                    <td>
+                        <a th:href="@{/board/view/{id}(id=${board.id})}" th:text="${board.title}">제목</a>
+                    </td>
+                    <td th:text="${board.author}">작성자</td>
+                    <td>
+                        <form action="/board/delete" method="post">
+                            <input type="hidden" name="id" th:value="${board.id}">
+                            <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">게시글 삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <form action="/board/list" method="get" class="detail-actions">
+                <input type="hidden" name="keyword" th:value="${keyword}">
+                <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}" class="btn-secondary">이전</button>
+                <button type="submit" name="page" th:value="${boards.number + 1}" th:disabled="${boards.last}" class="btn-secondary">다음</button>
+            </form>
+        </div>
+        <div class="page-info" th:text="|${boards.number + 1} / ${boards.totalPages}|"></div>
+    </section>
 </main>
 </body>
 </html>
