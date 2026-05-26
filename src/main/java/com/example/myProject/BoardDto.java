@@ -18,15 +18,12 @@ public class BoardDto {
     @Size(max = 1000, message = "제목은 1000자 이내여야 합니다.")
     private String title;
 
-    @NotBlank(message = "작성자는 필수입니다.")
-    private String author;
 
     @NotBlank(message = "내용은 필수입니다.")
     private String content;
 
-    public BoardDto(String title, String author, String content) {
+    public BoardDto(String title, String content) {
         this.title = title;
-        this.author = author;
         this.content = content;
     }
 
@@ -34,9 +31,7 @@ public class BoardDto {
         return new BoardDto(
                 board.getId(),
                 board.getTitle(),
-                board.getAuthor(),
                 board.getContent()
         );
     }
 }
-
