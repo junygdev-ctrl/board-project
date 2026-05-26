@@ -1,5 +1,6 @@
 package com.example.myProject;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -9,10 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequiredArgsConstructor
@@ -65,12 +63,14 @@ public class BoardController {
     }
 
     @PostMapping("/board/save")
-    public String save(@Valid BoardDto boardDto, BindingResult bindingResult) {
+    public String save(@Valid BoardDto boardDto, BindingResult bindingResult, HttpSession session) {
         if (bindingResult.hasErrors()) {
             return "write";
         }
 
-        boardService.createBoard(boardDto);
+        Long userId = (Long) session.getAttribute(SessionConst.LOGIN_MEMBER_ID);
+
+        boardService.createBoard(userId, boardDto);
         return "redirect:/board/list";
         // 브라우저가 자동으로 "/board/list"로 GET 요청
     }
