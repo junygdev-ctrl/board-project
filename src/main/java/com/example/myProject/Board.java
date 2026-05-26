@@ -15,12 +15,13 @@ public class Board {
 
     @Column(length = 1000, nullable = false)
     private String title;
-    private String author;
     private String content;
 
-    public Board(String title, String author, String content) {
+    @ManyToOne
+    private Member user;
+
+    public Board(String title, String content) {
         this.title = title;
-        this.author = author;
         this.content = content;
     }
 
