@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 @Transactional(readOnly = true)
 public class BoardService {
     private final BoardRepository boardRepository;
+    private final MemberService memberService;
 
     @Transactional
     public Board findById(Long id) {
@@ -24,8 +25,10 @@ public class BoardService {
     }
 
     @Transactional
-    public void createBoard(BoardDto boardDto) {
-        Board board = new Board(boardDto.getTitle(), boardDto.getAuthor(), boardDto.getContent());
+    public void createBoard(Long userId, BoardDto boardDto) {
+        Board board = new Board(boardDto.getTitle(), boardDto.getContent());
+        Member user = memberService.findById(userId);
+        board.setUser(user);
         boardRepository.save(board);
     }
 
