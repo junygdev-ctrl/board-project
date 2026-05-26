@@ -20,12 +20,17 @@ public class BoardServiceTest {
     @Autowired
     private BoardRepository boardRepository; // 결과를 확인할 때 필요
 
+    @Autowired
+    private MemberRepository memberRepository; // createBoard가 회원 ID를 요구하므로 테스트용 회원 저장에 사용합니다.
+
     @Test
     @DisplayName("Save Test")
     void createBoardTest() {
-        BoardDto dto = new BoardDto("title", "author", "content");
+        // createBoard가 userId를 요구하도록 변경되어, 테스트용 회원을 먼저 저장합니다.
+        Member member = memberRepository.save(new Member("작성자", "author", "password"));
+        BoardDto dto = new BoardDto("title", "content");
 
-        boardService.createBoard(dto);
+        boardService.createBoard(member.getId(), dto);
 
         List<Board> boards = boardRepository.findAll();
 
@@ -36,7 +41,8 @@ public class BoardServiceTest {
     @Test
     @DisplayName("Update Test")
     void updateBoardTest() {
-        Board board = new Board("title", "author", "content");
+        // Board 생성자가 (title, content)로 변경되어 기존 author 인자를 제거했습니다.
+        Board board = new Board("title", "content");
         Board savedBoard = boardRepository.save(board);
         Long savedId = savedBoard.getId();
 
@@ -57,8 +63,8 @@ public class BoardServiceTest {
     @Test
     @DisplayName("Delete Test")
     void deleteBoardTest() {
-        // Given: 게시글이 하나 저장되어 있는 상황
-        Board board = new Board("title", "author", "content");
+        // Given: 게시글이 하나 저장되어 있는 상황 (Board 생성자 시그니처 변경 반영)
+        Board board = new Board("title", "content");
         Board savedBoard = boardRepository.save(board);
         Long savedId = savedBoard.getId();
 

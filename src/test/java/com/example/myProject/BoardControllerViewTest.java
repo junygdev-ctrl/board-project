@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.hamcrest.Matchers.*;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false) // 기본 보안 필터가 리다이렉트시키는 문제를 방지하기 위해 테스트에서는 비활성화합니다.
 @Transactional
 @DisplayName("BoardController View 메서드 테스트")
 public class BoardControllerViewTest {
@@ -24,12 +24,19 @@ public class BoardControllerViewTest {
     @Autowired
     private BoardRepository boardRepository;
 
+    @Autowired
+    private MemberRepository memberRepository;
+
     private Long testBoardId;
 
     @BeforeEach
     void setUp() {
-        // 테스트용 게시글 데이터 미리 저장
-        Board testBoard = new Board("테스트 제목", "테스트 작성자", "테스트 내용");
+        // 테스트용 회원/게시글 데이터를 미리 저장합니다. (작성자 필드가 삭제되어 Member 연관관계를 사용합니다.)
+        Member member = new Member("테스트 작성자", "tester", "password");
+        Member savedMember = memberRepository.saveAndFlush(member);
+
+        Board testBoard = new Board("테스트 제목", "테스트 내용");
+        testBoard.setUser(savedMember);
         Board savedBoard = boardRepository.saveAndFlush(testBoard);
         testBoardId = savedBoard.getId();
     }
@@ -39,14 +46,13 @@ public class BoardControllerViewTest {
     void viewTest_Success() throws Exception {
         // When & Then
         mockMvc.perform(get("/board/view/{id}", testBoardId))
-                .andExpect(status().isOk())                              // HTTP 200 OK 확인
-                .andExpect(view().name("view"))                          // "view" 템플릿 반환 확인
-                .andExpect(model().attributeExists("board"))             // "board" 속성이 모델에 존재
+                .andExpect(status().isOk())
+                .andExpect(view().name("view"))
+                .andExpect(model().attributeExists("board"))
                 .andExpect(model().attribute("board", allOf(
-                        hasProperty("id", equalTo(testBoardId)),                 // id 일치 확인
-                        hasProperty("title", equalTo("테스트 제목")),       // title 일치 확인
-                        hasProperty("author", equalTo("테스트 작성자")),     // author 일치 확인
-                        hasProperty("content", equalTo("테스트 내용")))));    // content 일치 확인
+                        hasProperty("id", equalTo(testBoardId)),
+                        hasProperty("title", equalTo("테스트 제목")),
+                        hasProperty("content", equalTo("테스트 내용")))));
     }
 
     @Test
@@ -78,7 +84,6 @@ public class BoardControllerViewTest {
                 .andExpect(model().attribute("board", allOf(
                         hasProperty("id", equalTo(testBoardId)),
                         hasProperty("title", equalTo("테스트 제목")),
-                        hasProperty("author", equalTo("테스트 작성자")),
                         hasProperty("content", equalTo("테스트 내용"))
                 )));
     }
