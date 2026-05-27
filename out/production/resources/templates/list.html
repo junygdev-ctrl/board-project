@@ -18,6 +18,13 @@
             <a href="/board/write" class="btn btn-primary">글쓰기</a>
         </div>
 
+        <form action="/board/myBoards" method="get">
+            <input type="hidden" name="myBoards">
+            <button type="submit">
+                내 게시글
+            </button>
+        </form>
+
         <form action="/board/list" method="get" class="search-form">
             <label for="keyword" class="muted" style="position:absolute;left:-9999px;">검색어</label>
             <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="제목 또는 작성자 검색">
@@ -44,7 +51,9 @@
                     <td>
                         <form action="/board/delete" method="post">
                             <input type="hidden" name="id" th:value="${board.id}">
-                            <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">게시글 삭제</button>
+                            <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">게시글
+                                삭제
+                            </button>
                         </form>
                     </td>
                 </tr>
@@ -55,8 +64,12 @@
         <div class="pagination">
             <form action="/board/list" method="get" class="detail-actions">
                 <input type="hidden" name="keyword" th:value="${keyword}">
-                <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}" class="btn-secondary">이전</button>
-                <button type="submit" name="page" th:value="${boards.number + 1}" th:disabled="${boards.last}" class="btn-secondary">다음</button>
+                <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}"
+                        class="btn-secondary">이전
+                </button>
+                <button type="submit" name="page" th:value="${boards.number + 1}" th:disabled="${boards.last}"
+                        class="btn-secondary">다음
+                </button>
             </form>
         </div>
         <div class="page-info" th:text="|${boards.number + 1} / ${boards.totalPages}|"></div>
