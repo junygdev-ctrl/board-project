@@ -33,8 +33,6 @@ public class MemberController {
         return "redirect:/board/list";
     }
 
-
-
     // 기존에는 로그아웃 처리 경로가 없어 세션이 유지되는 문제가 있었기에,
     // 세션 무효화로 기본 로그아웃 흐름을 추가했습니다.
     @PostMapping("/auth/logout")
@@ -47,15 +45,9 @@ public class MemberController {
         return "redirect:/login";
     }
 
-    // 회원가입은 기존 흐름을 유지하되, 성공 후 로그인 화면으로 리다이렉트합니다.
     @PostMapping("/auth/signup")
     public String signUp(MemberDto memberDto) {
-        Member member = new Member(memberDto.getName(),
-                memberDto.getUserId(),
-                memberDto.getPassword()
-        );
-
-        memberService.createMember(member);
+        memberService.createMember(memberDto);
 
         return "redirect:/login";
     }
