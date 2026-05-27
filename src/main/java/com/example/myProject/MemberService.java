@@ -1,6 +1,7 @@
 package com.example.myProject;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,10 +10,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class MemberService {
     private final MemberRepository memberRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void createMember(Member input) {
-        memberRepository.save(input);
+    public void createMember(MemberDto input) {
+        String encodedPassword = passwordEncoder.encode(input.getPassword());
+
+        Member member = new Member(
+                input.getName(),
+                input.getUserId(),
+                encodedPassword
+        );
+
+        memberRepository.save(member);
     }
 
     @Transactional
