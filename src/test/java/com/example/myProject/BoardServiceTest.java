@@ -1,5 +1,11 @@
 package com.example.myProject;
 
+import com.example.myProject.domain.board.Board;
+import com.example.myProject.domain.board.BoardDto;
+import com.example.myProject.domain.board.BoardRepository;
+import com.example.myProject.domain.board.BoardService;
+import com.example.myProject.domain.member.Member;
+import com.example.myProject.domain.member.MemberRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
