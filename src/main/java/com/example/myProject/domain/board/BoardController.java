@@ -31,7 +31,7 @@ public class BoardController {
         return "update";
     }
 
-    @PostMapping("/board/list")
+    @GetMapping("/board/list")
     public String list(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "keyword", required = false) String keyword,
