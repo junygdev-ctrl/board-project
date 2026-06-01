@@ -7,6 +7,6 @@ public interface MemberRepository extends JpaRepository<Member, Long>, MemberRep
     // 커스텀 인터페이스(MemberRepositoryCustom)로 교정했습니다.
 
     // 로그인용 기본 조회: userId/password가 일치하는 단건 회원 검색입니다. (Spring Data JPA가 자동 구현)
-    java.util.Optional<Member> findByUserIdAndPassword(String userId, String password);
-    java.util.Optional<Member> findByUserId(String userId);
+    java.util.Optional<Member> findByUsernameAndPassword(String userId, String password);
+    java.util.Optional<Member> findByUsername(String username);
 }
