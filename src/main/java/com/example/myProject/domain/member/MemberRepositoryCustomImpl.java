@@ -21,7 +21,7 @@ public class MemberRepositoryCustomImpl implements MemberRepositoryCustom {
     private BooleanExpression matchesAllFields(Member input) {
         return idMatches(input.getId())
                 .and(nameMatches(input.getName()))
-                .and(userIdMatches(input.getUserId()))
+                .and(userIdMatches(input.getUsername()))
                 .and(passwordMatches(input.getPassword()));
     }
 
@@ -34,7 +34,7 @@ public class MemberRepositoryCustomImpl implements MemberRepositoryCustom {
     }
 
     private BooleanExpression userIdMatches(String userId) {
-        return userId == null ? member.userId.isNull() : member.userId.eq(userId);
+        return userId == null ? member.username.isNull() : member.username.eq(userId);
     }
 
     private BooleanExpression passwordMatches(String password) {

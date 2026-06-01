@@ -19,15 +19,6 @@ public class MemberController {
         return "login";
     }
 
-    @PostMapping("/auth/login")
-    public String login(LoginRequest loginRequest, HttpServletRequest request) {
-        Member loginMember = memberService.login(loginRequest.getUserId(), loginRequest.getPassword());
-
-        HttpSession session = request.getSession(true);
-        session.setAttribute(SessionConst.LOGIN_MEMBER_ID, loginMember.getId());
-        return "redirect:/board/list";
-    }
-
     @PostMapping("/auth/logout")
     public String logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
