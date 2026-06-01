@@ -1,6 +1,7 @@
 package com.example.myProject.domain.board;
 
 import com.example.myProject.domain.global.session.SessionConst;
+import com.example.myProject.domain.member.Member;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,7 +22,11 @@ public class BoardController {
     private final BoardService boardService;
 
     @GetMapping("/board/write")
-    public String writeForm() {
+    public String writeForm(@AuthenticationPrincipal Member member, Model model) {
+        String author = member.getName();
+
+        model.addAttribute("author", author);
+
         return "write";
     }
 
