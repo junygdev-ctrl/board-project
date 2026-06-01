@@ -5,6 +5,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.IllformedLocaleException;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -33,7 +35,13 @@ public class MemberService {
 
     @Transactional(readOnly = true)
     public Member login(String userId, String password) {
-        return memberRepository.findByUserIdAndPassword(userId, password)
-                .orElse(null);
+        Member member = memberRepository.findByUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException("회원 정보가 없습니다."));
+
+        if (!passwordEncoder.matches(password, member.getPassword())) {
+            throw new IllegalArgumentException("일치하는 회원 정보가 없습니다.");
+        }
+
+        return member;
     }
 }
