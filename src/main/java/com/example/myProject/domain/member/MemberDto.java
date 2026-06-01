@@ -13,7 +13,7 @@ public class MemberDto {
     private String name;
 
     @NotBlank(message = "아이디를 설정하시오.")
-    private String userId;
+    private String username;
 
     @NotBlank(message = "비밀번호를 설정하시오.")
     private String password;
@@ -23,7 +23,7 @@ public class MemberDto {
     public MemberDto from(Member member) {
         return new MemberDto(
                 member.getName(),
-                member.getUserId(),
+                member.getUsername(),
                 member.getPassword()
         );
     }

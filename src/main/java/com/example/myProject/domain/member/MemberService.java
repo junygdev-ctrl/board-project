@@ -20,7 +20,7 @@ public class MemberService {
 
         Member member = new Member(
                 input.getName(),
-                input.getUserId(),
+                input.getUsername(),
                 encodedPassword
         );
 
@@ -35,7 +35,7 @@ public class MemberService {
 
     @Transactional(readOnly = true)
     public Member login(String userId, String password) {
-        Member member = memberRepository.findByUserId(userId)
+        Member member = memberRepository.findByUsername(userId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보가 없습니다."));
 
         if (!passwordEncoder.matches(password, member.getPassword())) {
