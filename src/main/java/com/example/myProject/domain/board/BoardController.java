@@ -71,14 +71,12 @@ public class BoardController {
     }
 
     @PostMapping("/board/save")
-    public String save(@Valid BoardDto boardDto, BindingResult bindingResult, HttpSession session) {
+    public String save(@AuthenticationPrincipal Member member,
+                       @Valid BoardDto boardDto, BindingResult bindingResult, HttpSession session) {
         if (bindingResult.hasErrors()) {
-            return "write";
+            return "redirect:/board/write";
         }
 
-        Long userId = (Long) session.getAttribute(SessionConst.LOGIN_MEMBER_ID);
-
-        boardService.createBoard(userId, boardDto);
         return "redirect:/board/list";
         // 브라우저가 자동으로 "/board/list"로 GET 요청
     }
