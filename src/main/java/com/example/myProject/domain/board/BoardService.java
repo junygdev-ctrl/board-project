@@ -1,19 +1,23 @@
 package com.example.myProject.domain.board;
 
 import com.example.myProject.domain.member.Member;
+import com.example.myProject.domain.member.MemberRepository;
 import com.example.myProject.domain.member.MemberService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class BoardService {
     private final BoardRepository boardRepository;
-    private final MemberService memberService;
+    private final MemberRepository memberRepository;
 
     @Transactional
     public Board findById(Long id) {
@@ -28,9 +32,10 @@ public class BoardService {
 
     @Transactional
     public void createBoard(Long userId, BoardDto boardDto) {
-        Board board = new Board(boardDto.getTitle(), boardDto.getContent());
-        Member user = memberService.findById(userId);
-        board.setUser(user);
+        Member member = memberRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+
+        Board board = new Board(member, boardDto.getTitle(), boardDto.getContent());
         boardRepository.save(board);
     }
 
