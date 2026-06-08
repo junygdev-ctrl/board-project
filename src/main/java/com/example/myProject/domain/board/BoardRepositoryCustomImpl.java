@@ -38,11 +38,10 @@ public class BoardRepositoryCustomImpl implements BoardRepositoryCustom {
 
     private BooleanExpression titleOrMemberNameContains(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
-            return null; // 키워드가 비어있으면 null 반환합니다.
+            return null;
         }
 
-        // 기존 author 필드가 제거되어 컴파일 오류가 발생하므로, 작성자 이름(Member.name) 기준으로 조회합니다.
         return board.title.contains(keyword)
-                .or(board.user.name.contains(keyword));
+                .or(board.member.name.contains(keyword));
     }
 }
