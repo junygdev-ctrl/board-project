@@ -31,8 +31,15 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/board/list", true)
                         .permitAll()
                 )
+                .logout(logout -> logout
+                        .logoutUrl("/auth/logout")
+                        .logoutSuccessUrl("/login")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSION")
+                        .clearAuthentication(true)
+                )
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-                .csrf(AbstractHttpConfigurer::disable); // postman 테스트를 위해 CSRF 검증을 임시 해제
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
 
         return http.build();
     }
