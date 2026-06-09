@@ -8,9 +8,14 @@
 </head>
 <body>
 <main class="container">
-    <section class="page-header">
-        <h1>게시글 목록</h1>
-        <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
+    <section class="page-header" style="position: relative;">
+        <div style="padding-right: 7rem;">
+            <h1>게시글 목록</h1>
+            <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
+        </div>
+        <form action="/auth/logout" method="post" style="position: absolute; top: 0; right: 0;">
+            <button type="submit" class="btn btn-secondary">로그아웃</button>
+        </form>
     </section>
 
     <section class="page-card">
@@ -47,7 +52,7 @@
                     <td>
                         <a th:href="@{/board/view/{id}(id=${board.id})}" th:text="${board.title}">제목</a>
                     </td>
-                    <td th:text="${board.author}">작성자</td>
+                    <td th:text="${board.getWriterName()}">작성자</td>
                     <td>
                         <form action="/board/delete" method="post">
                             <input type="hidden" name="id" th:value="${board.id}">
