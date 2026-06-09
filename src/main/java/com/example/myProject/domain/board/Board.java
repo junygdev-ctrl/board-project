@@ -18,10 +18,14 @@ public class Board {
     private String title;
     private String content;
 
-    @ManyToOne
-    private Member user;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id") // DB에 member_id 라는 FK 컬럼이 생깁니다.
+    private Member member;
+    // <author 필드를 생성하지 않는 이유>
+    //  author 필드를 따로 생성해버리면, member 객체의 author값을 수정할 때마다 모든 Board 객체의 author값을 바꿔줘야함.
 
-    public Board(String title, String content) {
+    public Board(Member member, String title, String content) {
+        this.member = member;
         this.title = title;
         this.content = content;
     }
@@ -29,6 +33,10 @@ public class Board {
     public void update(String title, String content) {
         this.title = title;
         this.content = content;
+    }
+
+    public String getWriterName() {
+        return this.member.getName();
     }
 }
 
