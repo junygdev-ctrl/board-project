@@ -36,6 +36,34 @@ public class BoardRepositoryCustomImpl implements BoardRepositoryCustom {
         return new PageImpl<>(content, pageable, total != null ? total : 0L);
     }
 
+    @Override
+    public Page<Board> searchByUserId(Long memberId, Pageable pageable) {
+        List<Board> myBoardList = queryFactory
+                .selectFrom(board)
+                .where(isMemberIdEq(memberId))
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        Long total = queryFactory
+                .select(board.count())
+                .from(board)
+                .where(isMemberIdEq(memberId))
+                .fetchOne();
+
+        return new PageImpl<>(myBoardList, pageable, total != null ? total : 0L);
+    }
+
+    private BooleanExpression isMemberIdEq(Long memberId) {
+        if (memberId == null) {
+            return null;
+        }
+
+        return board.member.id.eq(memberId); // 단순히 경로일 뿐, 실제로 접근하는 건 JVM (리플렉션 X)
+        // QueryDSL이 생성한 메타 모델(Q-Class)을 통해 접근하는 표현이기 때문에 필드의 접근 제어자와는 별개.
+        // fetch()가 호출되면, QueryDSL은 JPA(Hibernate 같은 구현체)에 이 조건식을 넘긴 후 SQL로 변환.
+    }
+
     private BooleanExpression titleOrMemberNameContains(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
             return null;

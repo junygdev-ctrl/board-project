@@ -31,6 +31,11 @@ public class BoardService {
     }
 
     @Transactional
+    public Page<Board> searchBoardListByUserId(Long memberId, Pageable pageable) {
+        return boardRepository.searchByUserId(memberId, pageable);
+    }
+
+    @Transactional
     public void createBoard(Long userId, BoardDto boardDto) {
         Member member = memberRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
