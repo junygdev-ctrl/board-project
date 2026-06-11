@@ -23,7 +23,7 @@
             <a href="/board/write" class="btn btn-primary">글쓰기</a>
         </div>
 
-        <form action="/board/myBoards" method="get">
+        <form th:action="@{/board/view/{id}}" method="get">
             <input type="hidden" name="myBoards">
             <button type="submit">
                 내 게시글
@@ -49,9 +49,7 @@
                 <tbody>
                 <tr th:each="board : ${boards}">
                     <td th:text="${board.id}">1</td>
-                    <td>
-                        <a th:href="@{/board/view/{id}(id=${board.id})}" th:text="${board.title}">제목</a>
-                    </td>
+                    <td th:text="${board.title}">제목</td>
                     <td th:text="${board.getWriterName()}">작성자</td>
                     <td>
                         <form action="/board/delete" method="post">
