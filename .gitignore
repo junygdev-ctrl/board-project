@@ -1,0 +1,90 @@
+# Gradle
+.gradle/
+build/
+gradle-wrapper.jar
+gradle.properties
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+*.classpath
+*.project
+.settings/
+
+# IDE - Visual Studio Code
+.vscode/
+*.code-workspace
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+
+# IDE - NetBeans
+nbproject/private/
+build.xml
+
+# IDE - Others
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Compiler and Build
+out/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+
+# Runtime
+*.log
+*.pid
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Local Development
+local.properties
+target/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Spring Boot
+spring-config.properties
+
+# Temporary Files
+*.tmp
+*.temp
+tmp/
+
+# Package Files
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Generated Files (Keep tracked files intentional)
+# src/main/generated/
+
+# Markdown files are tracked by default - remove from .gitignore
+# *.md files should be included in version control
+
