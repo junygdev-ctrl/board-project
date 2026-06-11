@@ -36,10 +36,9 @@ public class BoardController {
     }
 
     @GetMapping("/board/list")
-    public String list(@AuthenticationPrincipal Member member,
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            Model model) {
+    public String list(@RequestParam(name = "page", defaultValue = "1") int page,
+                       @RequestParam(name = "keyword", required = false) String keyword,
+                       Model model) {
         // 위 required = true로 설정하면 keyword를 입력하지 않았을 시, 400 Bad Request 에러가 발생합니다. (keyword는 검색어이므로, 필수 입력이 아닙니다.)
 
         // 1. 페이지 요청 정보(Pageable) 생성
