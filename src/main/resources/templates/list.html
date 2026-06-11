@@ -23,7 +23,7 @@
             <a href="/board/write" class="btn btn-primary">글쓰기</a>
         </div>
 
-        <form th:action="@{/board/view/{id}}" method="get">
+        <form th:action="@{/board/myBoards}" method="get">
             <input type="hidden" name="myBoards">
             <button type="submit">
                 내 게시글
