@@ -28,7 +28,7 @@ public class QBoard extends EntityPathBase<Board> {
 
     public final StringPath title = createString("title");
 
-    public final com.example.myProject.domain.member.QMember user;
+    public final com.example.myProject.domain.member.QMember member;
 
     public QBoard(String variable) {
         this(Board.class, forVariable(variable), INITS);
@@ -48,7 +48,7 @@ public class QBoard extends EntityPathBase<Board> {
 
     public QBoard(Class<? extends Board> type, PathMetadata metadata, PathInits inits) {
         super(type, metadata, inits);
-        this.user = inits.isInitialized("user") ? new com.example.myProject.domain.member.QMember(forProperty("user")) : null;
+        this.member = inits.isInitialized("member") ? new com.example.myProject.domain.member.QMember(forProperty("user")) : null;
     }
 
 }
