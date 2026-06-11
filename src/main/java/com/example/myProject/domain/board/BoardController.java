@@ -59,12 +59,20 @@ public class BoardController {
 //    (위 Page 인터페이스는 PageImpl이라는 클래스에 의해 구현됨)
 //    (interface) Pageable: "몇 번째 페이지를, 몇 개씩 가져올 것인가"에 대한 요청서입니다.
 
-    @GetMapping("/board/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        Board board = boardService.findById(id);
-        BoardDto boardDto = BoardDto.from(board);
-        model.addAttribute("board", boardDto);
-        return "view";
+    @GetMapping("/board/myBoards") // 현재 회원의 이름을 뷰 화면에 렌더링
+    public String viewMyBoardList(@AuthenticationPrincipal Member member,
+                                  @RequestParam(name = "page", defaultValue = "1") int page,
+                                  @RequestParam(name = "keyword", required = false) String keyword,
+                                  Model model) {
+        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("id").descending());
+
+        Page<Board> boardPage = boardService.searchBoardListByUserId(member.getId(), pageable);
+
+        model.addAttribute("name", member.getName());
+        model.addAttribute("boards", boardPage);
+        model.addAttribute("keyword", keyword);
+
+        return "myBoardList";
     }
 
     @PostMapping("/board/save")
@@ -95,7 +103,8 @@ public class BoardController {
     @PostMapping("/board/delete")
     public String delete(Long id) {
         boardService.deleteBoard(id);
-        return "redirect:/board/list";
+
+        return "redirect:/board/myBoards";
     }
 }
 
