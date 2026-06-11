@@ -13,7 +13,7 @@
             <h1>게시글 목록</h1>
             <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
         </div>
-        <form action="/auth/logout" method="post" style="position: absolute; top: 0; right: 0;">
+        <form th:action="@{/auth/logout}" method="post" style="position: absolute; top: 0; right: 0;">
             <button type="submit" class="btn btn-secondary">로그아웃</button>
         </form>
     </section>
@@ -30,7 +30,7 @@
             </button>
         </form>
 
-        <form action="/board/list" method="get" class="search-form">
+        <form th:action="@{/board/list}" method="get" class="search-form">
             <label for="keyword" class="muted" style="position:absolute;left:-9999px;">검색어</label>
             <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="제목 또는 작성자 검색">
             <button type="submit" class="btn-submit">검색</button>
@@ -52,7 +52,7 @@
                     <td th:text="${board.title}">제목</td>
                     <td th:text="${board.getWriterName()}">작성자</td>
                     <td>
-                        <form action="/board/delete" method="post">
+                        <form th:action="@{/board/delete}" method="post">
                             <input type="hidden" name="id" th:value="${board.id}">
                             <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">게시글
                                 삭제
@@ -65,7 +65,7 @@
         </div>
 
         <div class="pagination">
-            <form action="/board/list" method="get" class="detail-actions">
+            <form th:action="@{/board/list}" method="get" class="detail-actions">
                 <input type="hidden" name="keyword" th:value="${keyword}">
                 <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}"
                         class="btn-secondary">이전

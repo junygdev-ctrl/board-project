@@ -16,7 +16,7 @@
                 <span><strong>회원명:</strong> <span th:text="${name}">회원이름</span></span>
             </div>
         </div>
-        <form action="/auth/logout" method="post" class="logout-form">
+        <form th:action="@{/auth/logout}" method="post" class="logout-form">
             <button type="submit" class="btn btn-secondary">로그아웃</button>
         </form>
     </section>
@@ -27,7 +27,7 @@
             <a href="/board/list" class="btn btn-secondary">전체 게시글</a>
         </div>
 
-        <form action="/board/myBoards" method="get" class="search-form">
+        <form th:action="@{/board/myBoards}" method="get" class="search-form">
             <label for="keyword" class="sr-only">검색어</label>
             <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="제목 검색">
             <button type="submit" class="btn-submit">검색</button>
@@ -40,7 +40,6 @@
                     <th>번호</th>
                     <th>제목</th>
                     <th>작성일</th>
-                    <th>조작</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -51,11 +50,11 @@
                     </td>
 <!--                    <td th:text="${board.getCreatedDate()}">2024-01-01</td>-->
                     <td>
-                        <form action="/board/updateForm" method="get" class="form-inline">
+                        <form th:action="@{/board/updateForm}" method="get" class="form-inline">
                             <input type="hidden" name="id" th:value="${board.id}">
                             <button type="submit" class="btn-primary">수정</button>
                         </form>
-                        <form action="/board/delete" method="post" class="form-inline">
+                        <form th:action="@{/board/delete}" method="post" class="form-inline">
                             <input type="hidden" name="id" th:value="${board.id}">
                             <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">삭제</button>
                         </form>
@@ -66,7 +65,7 @@
         </div>
 
         <div class="pagination">
-            <form action="/board/myBoards" method="get" class="detail-actions">
+            <form th:action="@{/board/myBoards}" method="get" class="detail-actions">
                 <input type="hidden" name="keyword" th:value="${keyword}">
                 <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}"
                         class="btn-secondary">이전
