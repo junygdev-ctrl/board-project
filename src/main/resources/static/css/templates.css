@@ -33,12 +33,27 @@ main.container { width: min(1100px, calc(100% - 32px)); margin: 40px auto; paddi
 
 /* Card layout used by list/view/write/update */
 .page-card { background: rgba(255,255,255,0.96); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.18); padding: 32px; backdrop-filter: blur(8px); }
-.page-header { color: #ffffff; margin-bottom: 22px; }
+.page-header { color: #ffffff; margin-bottom: 22px; position: relative; }
+.page-header > div { padding-right: 7rem; }
 .page-header h1, .page-header h2 { margin: 0 0 10px; font-weight: 700; letter-spacing: -0.02em; }
 .page-header h1 { color: #111827; }
 .page-header h2 { color: #ffffff; }
 .page-header p { margin: 0; opacity: 0.92; }
 .card-title { margin: 0 0 22px; font-size: 1.8rem; color: #111827; }
+
+/* Member info box */
+.member-info-box { margin-top: 1rem; padding: 0.75rem 1rem; background-color: #f5f5f5; border-radius: 4px; font-size: 0.95rem; display: inline-block; }
+.member-info-box span { color: #666; }
+.member-info-box span.separator { margin-left: 1.5rem; }
+
+/* Logout button positioning */
+.logout-form { position: absolute; top: 0; right: 0; }
+
+/* Inline form buttons */
+.form-inline { display: inline-block; }
+
+/* Screen reader only text */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
 
 .form-group { margin-bottom: 18px; }
 label { display:block; margin-bottom:8px; font-weight:600; color:#ffffff; }
