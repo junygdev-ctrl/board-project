@@ -28,10 +28,14 @@ public class BoardController {
     }
 
     @GetMapping("/board/updateForm")
-    public String updateForm(Long id, Model model) {
+    public String updateForm(@AuthenticationPrincipal Member member,
+                             @RequestParam(name = "id") Long id, Model model) {
         Board board = boardService.findById(id);
-        BoardDto boardDto = BoardDto.from(board);
-        model.addAttribute("boardDto", boardDto);
+        BoardUpdateResponseDto dto = BoardUpdateResponseDto.from(board);
+
+        model.addAttribute("name", member.getName());
+        model.addAttribute("dto", dto);
+
         return "update";
     }
 
