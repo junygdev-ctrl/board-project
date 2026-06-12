@@ -69,7 +69,7 @@ public class BoardController {
                                   Model model) {
         Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("id").descending());
 
-        Page<Board> boardPage = boardService.searchBoardListByUserId(member.getId(), pageable);
+        Page<Board> boardPage = boardService.searchBoardListByUserId(keyword, member.getId(), pageable);
 
         model.addAttribute("name", member.getName());
         model.addAttribute("boards", boardPage);
