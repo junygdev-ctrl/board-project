@@ -31,8 +31,8 @@ public class BoardService {
     }
 
     @Transactional
-    public Page<Board> searchBoardListByUserId(Long memberId, Pageable pageable) {
-        return boardRepository.searchByUserId(memberId, pageable);
+    public Page<Board> searchBoardListByUserId(String keyword, Long memberId, Pageable pageable) {
+        return boardRepository.searchByKeywordAndUserId(keyword, memberId, pageable);
     }
 
     @Transactional

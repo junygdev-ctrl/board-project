@@ -54,6 +54,24 @@ public class BoardRepositoryCustomImpl implements BoardRepositoryCustom {
         return new PageImpl<>(myBoardList, pageable, total != null ? total : 0L);
     }
 
+    @Override
+    public Page<Board> searchByKeywordAndUserId(String keyword, Long memberId, Pageable pageable) {
+        List<Board> myBoardList = queryFactory
+                .selectFrom(board)
+                .where(isMemberIdEq(memberId), titleOrMemberNameContains(keyword))
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        Long total = queryFactory
+                .select(board.count())
+                .from(board)
+                .where(isMemberIdEq(memberId), titleOrMemberNameContains(keyword))
+                .fetchOne();
+
+        return new PageImpl<>(myBoardList, pageable, total != null ? total : 0L);
+    }
+
     private BooleanExpression isMemberIdEq(Long memberId) {
         if (memberId == null) {
             return null;
