@@ -25,6 +25,8 @@ public class QMember extends EntityPathBase<Member> {
 
     public final StringPath password = createString("password");
 
+    public final EnumPath<UserRole> role = createEnum("role", UserRole.class);
+
     public final StringPath username = createString("username");
 
     public QMember(String variable) {

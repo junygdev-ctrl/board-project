@@ -93,7 +93,6 @@ src/main/generated/
 # *.md files should be included in version control
 
 # Docs - local-only notes
-docs/HELP.md
 docs/TODO.md
 
 # Claude Code

@@ -1,4 +1,4 @@
-package com.example.myProject.domain.board;
+package com.example.myProject.domain.post;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,13 +9,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.context.annotation.Primary;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class BoardDto {
+public class PostDto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,16 +27,16 @@ public class BoardDto {
     @NotBlank(message = "내용은 필수입니다.")
     private String content;
 
-    public BoardDto(String title, String content) {
+    public PostDto(String title, String content) {
         this.title = title;
         this.content = content;
     }
 
-    public static BoardDto from(Board board) {
-        return new BoardDto(
-                board.getId(),
-                board.getTitle(),
-                board.getContent()
+    public static PostDto from(Post post) {
+        return new PostDto(
+                post.getId(),
+                post.getTitle(),
+                post.getContent()
         );
     }
 }

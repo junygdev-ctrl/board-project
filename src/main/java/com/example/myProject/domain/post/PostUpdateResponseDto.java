@@ -1,4 +1,4 @@
-package com.example.myProject.domain.board;
+package com.example.myProject.domain.post;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,7 +14,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class BoardUpdateResponseDto {
+public class PostUpdateResponseDto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,12 +28,12 @@ public class BoardUpdateResponseDto {
     @NotBlank(message = "내용은 필수입니다.")
     private String content;
 
-    public static BoardUpdateResponseDto from(Board board) {
-        return new BoardUpdateResponseDto(
-                board.getId(),
-                board.getWriterName(),
-                board.getTitle(),
-                board.getContent()
+    public static PostUpdateResponseDto from(Post post) {
+        return new PostUpdateResponseDto(
+                post.getId(),
+                post.getWriterName(),
+                post.getTitle(),
+                post.getContent()
         );
     }
 }
