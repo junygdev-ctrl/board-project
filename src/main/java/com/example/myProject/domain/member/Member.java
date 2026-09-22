@@ -3,6 +3,7 @@ package com.example.myProject.domain.member;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
@@ -10,6 +11,7 @@ import java.util.Collections;
 
 @Entity
 @Getter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor(force = true)
 public class Member implements UserDetails {
@@ -22,10 +24,15 @@ public class Member implements UserDetails {
     private String username;
     private String password;
 
-    public Member(String name, String username, String password) {
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserRole role; // (USER, ADMIN)
+
+    public Member(String name, String username, String password,UserRole role) {
         this.name = name;
         this.username = username;
         this.password = password;
+        this.role = role;
     }
 
     public Member(String username, String password) {
@@ -35,6 +42,6 @@ public class Member implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.emptyList(); // 아직 권한이 없으므로 빈 리스트 반환
+        return Collections.singletonList(new SimpleGrantedAuthority(role.toString()));
     }
 }
