@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>로그인 및 회원가입</title>
     <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
+    <script src="/js/auth.js"></script>
 </head>
 <body>
 <main class="container">
@@ -29,13 +30,12 @@
                         onclick="switchTab(event,'signup')">회원가입
                 </button>
             </div>
+            <div id="message" class="message" aria-live="polite" style="margin:12px 0;color:#b00"></div>
 
             <!-- 로그인 탭 -->
             <div id="login" class="tab-content active" role="tabpanel" aria-labelledby="login-tab">
-                <form th:action="@{/auth/login}" method="post" autocomplete="on" class="page-card">
-                    <!-- action="/auth/login": "절대 경로"로 지정한 것으로, "컨텍스트 경로"를 무시하고 서버 루트부터 요청. (404 오류 발생 가능) -->
-                    <!-- th:action="@{/auth/login}": "컨텍스트 경로"를 자동으로 포함시키므로 문제 X -->
-
+                <!-- RESTful 호출로 변경: onsubmit에서 JS로 처리 -->
+                <form onsubmit="loginSubmit(event)" method="post" autocomplete="off" class="page-card">
                     <div class="form-group">
                         <label for="login-username">사용자 ID</label>
                         <input type="text" id="login-username" name="username" placeholder="아이디를 입력하세요" required
@@ -52,8 +52,8 @@
 
             <!-- 회원가입 탭 -->
             <div id="signup" class="tab-content" role="tabpanel" aria-labelledby="signup-tab">
-                <form th:action="@{/auth/signup}" method="post" autocomplete="on" class="page-card">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <!-- RESTful 호출로 변경: onsubmit에서 JS로 처리 -->
+                <form onsubmit="signupSubmit(event)" method="post" autocomplete="on" class="page-card">
                     <div class="form-group">
                         <label for="signup-name">이름</label>
                         <input type="text" id="signup-name" name="name" placeholder="이름을 입력하세요" required>
@@ -86,7 +86,7 @@
     function switchTab(e, tabName) {
         // 모든 탭 콘텐츠 숨기기
         const contents = document.querySelectorAll('.tab-content');
-        // class="tab-content" 인 요소들을 모두 선택하여 contents 변수에 저장
+        // class="tab-content"인 요소들을 모두 선택하여 contents 변수에 저장
 
         contents.forEach(content => content.classList.remove('active'));
 
@@ -101,17 +101,7 @@
         const panel = document.getElementById(tabName);
         if (panel) panel.classList.add('active');
 
-        // 클릭한 버튼 찾기
         let btn = e.currentTarget || e.target;
-        /* e.currentTarget: 이벤트 리스너가 등록된 요소
-         e.target: 실제 클릭된 요소 (현재 태그에서는 위와 동일한 요소를 가리킴)
-         구형 브라우저에서는 currentTarget을 지원하지 않을 수 있으므로, 없으면 target을 사용하는 폴백(fallback) 처리
-
-         차이가 나는 경우
-         <button><span>텍스트</span></button>
-         e.currentTarget = <button>
-         e.target = <span>
-         */
 
 
         if (btn && btn.closest) btn = btn.closest('.tab-btn') || btn;
@@ -119,6 +109,97 @@
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
         }
+    }
+
+    async function loginSubmit(e) {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!username || !password) {
+            showMessage('아이디와 비밀번호를 모두 입력하세요.');
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/auth/login", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (res.ok) {
+                const authHeader = res.headers.get('Authorization');
+                const token = authHeader ? authHeader.replace(/^Bearer\s+/, '') : null;
+
+                if (!token) {
+                    showMessage('로그인 토큰을 받지 못했습니다.');
+                    return;
+                }
+
+                setToken(token);
+                window.location.href = "/board/list";
+            } else {
+                const text = await res.text();
+                showMessage(text || ('로그인 실패: ' + res.status));
+            }
+        } catch (err) {
+            console.error(err);
+            showMessage('로그인 요청 중 오류가 발생했습니다.');
+        }
+    }
+
+    async function signupSubmit(e) {
+        e.preventDefault();
+
+        const name = document.getElementById('signup-name').value.trim();
+        const username = document.getElementById('signup-userId').value.trim();
+        const password = document.getElementById('signup-password').value;
+
+        if (!name || !username || !password) {
+            showMessage('모든 항목을 입력해주세요.');
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/auth/signup", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({name, username, password})
+            });
+
+            const text = await res.text();
+            if (res.status === 201 || res.ok) {
+                showMessage(text || '회원가입이 완료되었습니다. 로그인 탭으로 이동합니다.');
+                // 가입 성공 시 로그인 탭으로 전환
+                switchTab({currentTarget: document.getElementById('login-tab')}, 'login');
+            } else {
+                // 서버에서 에러 메시지 반환 가능
+                showMessage(text || ('회원가입 실패: ' + res.status));
+            }
+        } catch (err) {
+            console.error(err);
+            showMessage('회원가입 중 오류가 발생했습니다.');
+        }
+    }
+
+    function showMessage(msg) {
+        const el = document.getElementById('message');
+        if (!el) {
+            alert(msg);
+            return;
+        }
+        el.textContent = msg;
+        // 5초 후 메시지 제거
+        setTimeout(() => {
+            if (el.textContent === msg) el.textContent = '';
+        }, 5000);
     }
 </script>
 </body>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판 목록</title>
     <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
+    <script src="/js/auth.js"></script>
 </head>
 <body>
 <main class="container">
@@ -13,26 +14,18 @@
             <h1>게시글 목록</h1>
             <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
         </div>
-        <form th:action="@{/auth/logout}" method="post" style="position: absolute; top: 0; right: 0;">
-            <button type="submit" class="btn btn-secondary">로그아웃</button>
-        </form>
+        <button type="button" onclick="logout()" class="btn btn-secondary" style="position: absolute; top: 0; right: 0;">로그아웃</button>
     </section>
 
     <section class="page-card">
         <div class="list-actions">
             <a href="/board/write" class="btn btn-primary">글쓰기</a>
+            <a href="/board/myPosts" class="btn btn-secondary">내 게시글</a>
         </div>
 
-        <form th:action="@{/board/myBoards}" method="get">
-            <input type="hidden" name="myBoards">
-            <button type="submit">
-                내 게시글
-            </button>
-        </form>
-
-        <form th:action="@{/board/list}" method="get" class="search-form">
+        <form id="search-form" class="search-form">
             <label for="keyword" class="muted" style="position:absolute;left:-9999px;">검색어</label>
-            <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="제목 또는 작성자 검색">
+            <input type="text" id="keyword" name="keyword" placeholder="제목 또는 작성자 검색">
             <button type="submit" class="btn-submit">검색</button>
         </form>
 
@@ -46,37 +39,99 @@
                     <th>삭제</th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr th:each="board : ${boards}">
-                    <td th:text="${board.id}">1</td>
-                    <td th:text="${board.title}">제목</td>
-                    <td th:text="${board.getWriterName()}">작성자</td>
-                    <td>
-                        <form th:action="@{/board/delete}" method="post">
-                            <input type="hidden" name="id" th:value="${board.id}">
-                            <button type="submit" onclick="return confirm('해당 게시글을 삭제하시겠습니까?')" class="btn-danger">게시글
-                                삭제
-                            </button>
-                        </form>
-                    </td>
-                </tr>
+                <tbody id="post-list-body">
                 </tbody>
             </table>
         </div>
 
         <div class="pagination">
-            <form th:action="@{/board/list}" method="get" class="detail-actions">
-                <input type="hidden" name="keyword" th:value="${keyword}">
-                <button type="submit" name="page" th:value="${boards.number - 1}" th:disabled="${boards.first}"
-                        class="btn-secondary">이전
-                </button>
-                <button type="submit" name="page" th:value="${boards.number + 1}" th:disabled="${boards.last}"
-                        class="btn-secondary">다음
-                </button>
-            </form>
+            <div class="detail-actions">
+                <button type="button" id="prev-page" class="btn-secondary">이전</button>
+                <button type="button" id="next-page" class="btn-secondary">다음</button>
+            </div>
         </div>
-        <div class="page-info" th:text="|${boards.number + 1} / ${boards.totalPages}|"></div>
+        <div class="page-info" id="page-info"></div>
     </section>
 </main>
+
+<script>
+    let currentPage = 1;
+    let currentKeyword = '';
+    let lastPageInfo = { first: true, last: true };
+
+    async function loadPosts() {
+        const params = new URLSearchParams({ page: currentPage });
+        if (currentKeyword) params.set('keyword', currentKeyword);
+
+        const res = await authFetch('/api/posts?' + params.toString());
+        if (!res.ok) return;
+
+        const data = await res.json();
+        renderPosts(data);
+    }
+
+    function renderPosts(data) {
+        const tbody = document.getElementById('post-list-body');
+        tbody.innerHTML = '';
+
+        data.content.forEach(post => {
+            const tr = document.createElement('tr');
+
+            const idTd = document.createElement('td');
+            idTd.textContent = post.id;
+
+            const titleTd = document.createElement('td');
+            titleTd.textContent = post.title;
+
+            const writerTd = document.createElement('td');
+            writerTd.textContent = post.writerName;
+
+            const deleteTd = document.createElement('td');
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '게시글 삭제';
+            deleteBtn.className = 'btn-danger';
+            deleteBtn.addEventListener('click', () => deletePost(post.id));
+            deleteTd.appendChild(deleteBtn);
+
+            tr.append(idTd, titleTd, writerTd, deleteTd);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('page-info').textContent = (data.number + 1) + ' / ' + Math.max(data.totalPages, 1);
+        lastPageInfo = { first: data.first, last: data.last };
+        document.getElementById('prev-page').disabled = data.first;
+        document.getElementById('next-page').disabled = data.last;
+    }
+
+    async function deletePost(id) {
+        if (!confirm('해당 게시글을 삭제하시겠습니까?')) return;
+
+        const res = await authFetch('/api/posts/' + id, { method: 'DELETE' });
+        if (res.ok) {
+            loadPosts();
+        }
+    }
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentKeyword = document.getElementById('keyword').value.trim();
+        currentPage = 1;
+        loadPosts();
+    });
+
+    document.getElementById('prev-page').addEventListener('click', () => {
+        if (lastPageInfo.first) return;
+        currentPage -= 1;
+        loadPosts();
+    });
+
+    document.getElementById('next-page').addEventListener('click', () => {
+        if (lastPageInfo.last) return;
+        currentPage += 1;
+        loadPosts();
+    });
+
+    loadPosts();
+</script>
 </body>
 </html>

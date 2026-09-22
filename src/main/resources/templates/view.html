@@ -5,34 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시글 상세 페이지</title>
     <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
+    <script src="/js/auth.js"></script>
 </head>
 <body>
 <main class="container">
     <section class="page-card" role="region" aria-labelledby="post-title">
         <header class="page-header">
-            <h1 id="post-title" th:text="${board.title}">게시글 제목</h1>
+            <h1 id="post-title">게시글 제목</h1>
         </header>
 
         <article class="post-body">
             <div class="detail-meta">
-                <div><span class="field-label">작성자</span> <strong th:text="${board.author}">작성자명</strong></div>
-                <div><span class="field-label">게시글 번호</span> <span th:text="${board.id}">1</span></div>
+                <div><span class="field-label">작성자</span> <strong id="post-writer">작성자명</strong></div>
+                <div><span class="field-label">게시글 번호</span> <span id="post-id">1</span></div>
             </div>
 
-            <div class="detail-content" th:text="${board.content}">
+            <div class="detail-content" id="post-content">
                 여기에 게시글 내용이 나옵니다.
             </div>
         </article>
 
         <footer class="detail-actions" role="contentinfo">
-            <form th:action="@{/board/updateForm}" method="get">
-                <input type="hidden" id="id" name="id" th:value="${board.id}">
-                <button type="submit" class="btn-primary">수정하기</button>
-            </form>
-
+            <button type="button" id="update-btn" class="btn-primary">수정하기</button>
             <a href="/board/list" class="btn-secondary">목록으로 돌아가기</a>
         </footer>
     </section>
 </main>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const postId = params.get('id');
+
+    document.getElementById('update-btn').addEventListener('click', () => {
+        window.location.href = '/board/updateForm?id=' + postId;
+    });
+
+    async function loadPost() {
+        const res = await authFetch('/api/posts/' + postId);
+        if (!res.ok) return;
+
+        const post = await res.json();
+        document.getElementById('post-title').textContent = post.title;
+        document.getElementById('post-writer').textContent = post.name;
+        document.getElementById('post-id').textContent = post.id;
+        document.getElementById('post-content').textContent = post.content;
+    }
+
+    loadPost();
+</script>
 </body>
 </html>
