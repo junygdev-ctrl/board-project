@@ -1,25 +1,22 @@
 package com.example.myProject.domain.member;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import lombok.RequiredArgsConstructor;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
 public class MemberController {
     private final MemberService memberService;
 
-    @GetMapping("/login")
-    public String loginForm() {
-        return "login";
-    }
-
-    @PostMapping("/auth/signup")
-    public String signUp(MemberDto memberDto) {
+    @PostMapping("/api/auth/signup")
+    public ResponseEntity<?> signUp(@RequestBody MemberDto memberDto) {
         memberService.createMember(memberDto);
 
-        return "redirect:/login";
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("회원가입 성공");
     }
 }
+
