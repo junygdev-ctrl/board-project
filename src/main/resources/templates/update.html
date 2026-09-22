@@ -5,30 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글쓰기</title>
     <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
+    <script src="/js/auth.js"></script>
 </head>
 <body>
 <main class="container">
 
     <h2>글 수정하기</h2>
 
-    <form th:object="${dto}" th:action="@{/board/update}" method="post">
-        <input type="hidden" th:field="*{id}"/>
-        <!-- 모델 객체와 자동 바인딩: ${boardDto} 객체의 id 필드 값을 input 요소에 자동으로 매핑.
-             양방향 데이터 바인딩: 폼 제출 시 hidden 필드의 값을 자동으로 boardDto.id에 매핑하여 서버로 전송. -->
+    <div id="message" class="message" aria-live="polite" style="margin:12px 0;color:#b00"></div>
+
+    <form id="update-form">
+        <input type="hidden" id="id"/>
 
         <div class="form-group">
             <label for="author">작성자</label>
-            <input type="text" th:field="*{name}" placeholder="이름을 입력하세요" readonly>
-        </div> <!-- th:field="*{title}" 를 사용하면 자동으로 id="title" 속성이 생성되어 label과 연결. -->
+            <input type="text" id="author" placeholder="이름을 입력하세요" readonly>
+        </div>
 
         <div class="form-group">
             <label for="title">제목</label>
-            <input type="text" th:field="*{title}" placeholder="제목을 입력하세요" required>
+            <input type="text" id="title" placeholder="제목을 입력하세요" required>
         </div>
 
         <div class="form-group">
             <label for="content">내용</label>
-            <textarea th:field="*{content}" placeholder="내용을 입력하세요" required></textarea>
+            <textarea id="content" placeholder="내용을 입력하세요" required></textarea>
         </div>
 
         <button type="submit" class="btn-submit">수정하기</button>
@@ -36,5 +37,46 @@
 
     </form>
 </main>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const postId = params.get('id');
+
+    async function loadPost() {
+        const res = await authFetch('/api/posts/' + postId);
+        if (!res.ok) {
+            document.getElementById('message').textContent = '게시글을 불러오지 못했습니다.';
+            return;
+        }
+
+        const post = await res.json();
+        document.getElementById('id').value = post.id;
+        document.getElementById('author').value = post.name;
+        document.getElementById('title').value = post.title;
+        document.getElementById('content').value = post.content;
+    }
+
+    document.getElementById('update-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+
+        const res = await authFetch('/api/posts/' + postId, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, content })
+        });
+
+        if (res.ok) {
+            window.location.href = '/board/list';
+        } else {
+            const text = await res.text();
+            document.getElementById('message').textContent = text || ('수정 실패: ' + res.status);
+        }
+    });
+
+    loadPost();
+</script>
 </body>
 </html>
