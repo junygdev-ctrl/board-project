@@ -1,45 +1,70 @@
 package com.example.myProject.domain.global.config;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-@EnableWebSecurity // 스프링 시큐리티 설정을 활성화합니다.
+@EnableWebSecurity
+@RequiredArgsConstructor // JwtProvider 주입을 위해 사용 (Lombok)
 public class SecurityConfig {
 
+    private final AuthenticationConfiguration authenticationConfiguration;
+    // private final JwtProvider jwtProvider; // 토큰 생성 및 검증을 담당하는 컴포넌트 (직접 구현 필요)
+
+    private final JWTUtil jwtUtil;
+
+
+    // 비밀번호 암호화를 위한 BCryptPasswordEncoder 빈 등록
+    // - 회원가입 시 비밀번호를 안전하게 암호화하여 저장
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Spring Security의 AuthenticationManager를 빈으로 등록
+    // - 로그인 시 사용자의 인증(Authentication)을 담당
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public AuthenticationManager authenticationManager() throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
+
         http
+                .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+
+                .headers(headers -> headers
+                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/auth/login", "/auth/signup", "/css/**", "/js/**", "/h2-console/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/auth/login")
-                        .defaultSuccessUrl("/board/list", true)
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/auth/logout")
-                        .logoutSuccessUrl("/login")
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSION")
-                        .clearAuthentication(true)
-                )
-                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
+                        .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
+                        .requestMatchers("/board/list", "/board/write", "/board/myPosts", "/board/updateForm", "/board/view").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/admin").hasAuthority("ADMIN")
+                        .anyRequest().authenticated())
+
+                // JWT 필터 추가 (UsernamePasswordAuthenticationFilter 자리를 대체하는 LoginFilter 이전에 실행)
+                .addFilterBefore(new JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class)
+
+                // Spring Security 내장 UsernamePasswordAuthenticationFilter 자리를
+                // JSON 로그인을 처리하는 LoginFilter로 교체 (JWT 발급까지 담당)
+                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil), UsernamePasswordAuthenticationFilter.class)
+
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         return http.build();
     }
