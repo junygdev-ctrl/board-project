@@ -12,6 +12,8 @@ gradle.properties
 *.classpath
 *.project
 .settings/
+.factorypath
+bin/
 
 # IDE - Visual Studio Code
 .vscode/
@@ -44,6 +46,8 @@ out/
 # Runtime
 *.log
 *.pid
+logs/
+hs_err_pid*
 
 # OS
 .DS_Store
@@ -82,9 +86,15 @@ tmp/
 *.jks
 *.keystore
 
-# Generated Files (Keep tracked files intentional)
-# src/main/generated/
+# Generated Files
+src/main/generated/
 
 # Markdown files are tracked by default - remove from .gitignore
 # *.md files should be included in version control
 
+# Claude Code
+.claude/
+
+# Syncthing
+.stignore
+.stfolder/
