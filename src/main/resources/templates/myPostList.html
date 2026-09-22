@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 게시글</title>
+    <link rel="stylesheet" href="/css/templates.css" th:href="@{/css/templates.css}">
+    <script src="/js/auth.js"></script>
+</head>
+<body>
+<main class="container">
+    <section class="page-header">
+        <div>
+            <h1>내 게시글</h1>
+            <p>내가 작성한 글을 확인하고 관리할 수 있습니다.</p>
+            <div class="member-info-box">
+                <span><strong>회원명:</strong> <span id="member-name"></span></span>
+            </div>
+        </div>
+        <button type="button" onclick="logout()" class="btn btn-secondary logout-form">로그아웃</button>
+    </section>
+
+    <section class="page-card">
+        <div class="list-actions">
+            <a href="/board/write" class="btn btn-primary">글쓰기</a>
+            <a href="/board/list" class="btn btn-secondary">전체 게시글</a>
+        </div>
+
+        <form id="search-form" class="search-form">
+            <label for="keyword" class="sr-only">검색어</label>
+            <input type="text" id="keyword" name="keyword" placeholder="제목 검색">
+            <button type="submit" class="btn-submit">검색</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>제목</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody id="post-list-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <div class="detail-actions">
+                <button type="button" id="prev-page" class="btn-secondary">이전</button>
+                <button type="button" id="next-page" class="btn-secondary">다음</button>
+            </div>
+        </div>
+        <div class="page-info" id="page-info"></div>
+    </section>
+</main>
+
+<script>
+    let currentPage = 1;
+    let currentKeyword = '';
+    let lastPageInfo = { first: true, last: true };
+
+    const currentUser = getCurrentUser();
+    document.getElementById('member-name').textContent = currentUser ? currentUser.name : '';
+
+    async function loadPosts() {
+        const params = new URLSearchParams({ page: currentPage });
+        if (currentKeyword) params.set('keyword', currentKeyword);
+
+        const res = await authFetch('/api/posts/my?' + params.toString());
+        if (!res.ok) return;
+
+        const data = await res.json();
+        renderPosts(data);
+    }
+
+    function renderPosts(data) {
+        const tbody = document.getElementById('post-list-body');
+        tbody.innerHTML = '';
+
+        data.content.forEach(post => {
+            const tr = document.createElement('tr');
+
+            const idTd = document.createElement('td');
+            idTd.textContent = post.id;
+
+            const titleTd = document.createElement('td');
+            const link = document.createElement('a');
+            link.href = '/board/view?id=' + post.id;
+            link.textContent = post.title;
+            titleTd.appendChild(link);
+
+            const actionTd = document.createElement('td');
+
+            const updateBtn = document.createElement('button');
+            updateBtn.textContent = '수정';
+            updateBtn.className = 'btn-primary form-inline';
+            updateBtn.addEventListener('click', () => {
+                window.location.href = '/board/updateForm?id=' + post.id;
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '삭제';
+            deleteBtn.className = 'btn-danger form-inline';
+            deleteBtn.addEventListener('click', () => deletePost(post.id));
+
+            actionTd.append(updateBtn, deleteBtn);
+            tr.append(idTd, titleTd, actionTd);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('page-info').textContent = (data.number + 1) + ' / ' + Math.max(data.totalPages, 1);
+        lastPageInfo = { first: data.first, last: data.last };
+        document.getElementById('prev-page').disabled = data.first;
+        document.getElementById('next-page').disabled = data.last;
+    }
+
+    async function deletePost(id) {
+        if (!confirm('해당 게시글을 삭제하시겠습니까?')) return;
+
+        const res = await authFetch('/api/posts/' + id, { method: 'DELETE' });
+        if (res.ok) {
+            loadPosts();
+        }
+    }
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentKeyword = document.getElementById('keyword').value.trim();
+        currentPage = 1;
+        loadPosts();
+    });
+
+    document.getElementById('prev-page').addEventListener('click', () => {
+        if (lastPageInfo.first) return;
+        currentPage -= 1;
+        loadPosts();
+    });
+
+    document.getElementById('next-page').addEventListener('click', () => {
+        if (lastPageInfo.last) return;
+        currentPage += 1;
+        loadPosts();
+    });
+
+    loadPosts();
+</script>
+</body>
+</html>
