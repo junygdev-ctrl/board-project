@@ -12,7 +12,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)  // <- 어떤 예외를 처리할지 지정
     // .class: 하단부 참조
-    public ResponseEntity<ErrorResponse> handleBoardNotFound(IllegalArgumentException e) { // 예외를 HTTP 응답으로 변환
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException e) { // 예외를 HTTP 응답으로 변환
         // ResponseEntity: Spring에서 제공하는 HTTP 응답을 나타내는 클래스이며, HTTP 상태 코드, 헤더, 바디로 이루어져 있음
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)  // 500 상태 코드
                 .body(new ErrorResponse(e.getMessage()));  // 응답 본문에 ErrorResponse 객체 저장
