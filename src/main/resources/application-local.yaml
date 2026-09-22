@@ -16,6 +16,8 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+  jwt:
+    secret: your-secret-key //최소 256비트(32바이트) 이상의 길이를 권장
 
 logging:
   level:

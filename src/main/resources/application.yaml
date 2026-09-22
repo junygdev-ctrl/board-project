@@ -19,3 +19,6 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
+  jwt:
+    secret: test-jwt-secret-key-please-change-me-32bytes-min # 최소 256비트(32바이트) 이상 권장
