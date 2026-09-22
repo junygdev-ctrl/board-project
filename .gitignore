@@ -92,6 +92,10 @@ src/main/generated/
 # Markdown files are tracked by default - remove from .gitignore
 # *.md files should be included in version control
 
+# Docs - local-only notes
+docs/HELP.md
+docs/TODO.md
+
 # Claude Code
 .claude/
 
