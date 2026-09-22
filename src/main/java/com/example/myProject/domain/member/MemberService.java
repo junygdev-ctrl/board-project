@@ -21,7 +21,8 @@ public class MemberService {
         Member member = new Member(
                 input.getName(),
                 input.getUsername(),
-                encodedPassword
+                encodedPassword,
+                UserRole.USER
         );
 
         memberRepository.save(member);
