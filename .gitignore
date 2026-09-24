@@ -94,6 +94,7 @@ src/main/generated/
 
 # Docs - local-only notes
 docs/TODO.md
+docs/postman/board-project.postman_environment.json
 
 # Claude Code
 .claude/
