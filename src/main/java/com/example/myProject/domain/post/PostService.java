@@ -18,7 +18,7 @@ public class PostService {
     @Transactional
     public Post findById(Long id) {
         return postRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("게시글이 없습니다."));
+                .orElseThrow(() -> new PostNotFoundException("게시글이 없습니다."));
     }
 
     @Transactional
