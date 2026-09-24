@@ -39,10 +39,10 @@ public class PostController {
     }
 
     @GetMapping("/api/posts/{id}")
-    public PostUpdateResponseDto findById(@PathVariable("id") Long id) {
+    public PostDetailResponseDto findById(@PathVariable("id") Long id) {
         Post post = postService.findById(id);
 
-        return PostUpdateResponseDto.from(post);
+        return PostDetailResponseDto.from(post);
     }
 
     @PostMapping("/api/posts")
