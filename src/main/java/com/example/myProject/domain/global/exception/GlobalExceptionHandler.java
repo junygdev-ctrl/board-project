@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.exception;
 
+import com.example.myProject.domain.post.PostNotFoundException;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,12 @@ public class GlobalExceptionHandler {
         // ResponseEntity: Spring에서 제공하는 HTTP 응답을 나타내는 클래스이며, HTTP 상태 코드, 헤더, 바디로 이루어져 있음
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)  // 500 상태 코드
                 .body(new ErrorResponse(e.getMessage()));  // 응답 본문에 ErrorResponse 객체 저장
+    }
+
+    @ExceptionHandler(PostNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404 상태 코드
+                .body(new ErrorResponse(e.getMessage()));
     }
 }
 
