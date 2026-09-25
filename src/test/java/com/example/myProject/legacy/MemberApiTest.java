@@ -1,4 +1,4 @@
-package com.example.myProject;
+package com.example.myProject.legacy;
 
 import com.example.myProject.domain.member.Member;
 import com.example.myProject.domain.member.MemberDto;
