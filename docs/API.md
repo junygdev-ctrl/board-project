@@ -5,6 +5,10 @@
 - 회원가입
 - POST /api/auth/signUp
 - 본문 데이터: name, username, password
+- 발생 가능한 예외:
+  - 아이디 중복
+  - 유효성 위반
+
 
 - 로그인
 
