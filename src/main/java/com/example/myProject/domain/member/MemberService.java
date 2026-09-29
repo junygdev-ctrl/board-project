@@ -16,6 +16,11 @@ public class MemberService {
 
     @Transactional
     public void createMember(MemberDto input) {
+        memberRepository.findByUsername(input.getUsername())
+                .ifPresent(m -> {
+                    throw new DuplicateUsernameException("이미 사용 중인 아이디입니다.");
+                });
+
         String encodedPassword = passwordEncoder.encode(input.getPassword());
 
         Member member = new Member(
