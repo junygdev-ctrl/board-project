@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.exception;
 
+import com.example.myProject.domain.member.DuplicateUsernameException;
 import com.example.myProject.domain.post.PostNotFoundException;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404 상태 코드
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateUsernameException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateUsernameException(DuplicateUsernameException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)  // 409 상태 코드
                 .body(new ErrorResponse(e.getMessage()));
     }
 }
