@@ -1,5 +1,6 @@
 package com.example.myProject.api.member;
 
+import com.example.myProject.domain.member.DuplicateUsernameException;
 import com.example.myProject.domain.member.MemberController;
 import com.example.myProject.domain.member.MemberDto;
 import com.example.myProject.domain.member.MemberService;
@@ -18,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // 컨트롤러 계층만 띄우는 슬라이스 테스트. Tomcat 없이 DispatcherServlet을 직접 호출한다.
@@ -75,5 +77,18 @@ class MemberSignUpApiTest {
         assertThat(bound.getPassword()).isEqualTo("password1234!");
     }
 
-    // TODO: 예외 케이스 테스트 추가
+    @Test
+    @DisplayName("아이디가 중복되면 409 Conflict와 에러 메시지를 응답 바디에 담아 반환한다")
+    void signUp_duplicateUsername_returnsConflict() throws Exception {
+        // given: 서비스가 아이디 중복 예외를 던지는 상황
+        doThrow(new DuplicateUsernameException("이미 사용 중인 아이디입니다."))
+                .when(memberService).createMember(any());
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REQUEST_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("이미 사용 중인 아이디입니다."));
+    }
 }
