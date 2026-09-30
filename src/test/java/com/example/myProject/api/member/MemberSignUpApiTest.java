@@ -6,6 +6,8 @@ import com.example.myProject.domain.member.MemberDto;
 import com.example.myProject.domain.member.MemberService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -90,5 +93,30 @@ class MemberSignUpApiTest {
                         .content(REQUEST_BODY))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("이미 사용 중인 아이디입니다."));
+    }
+
+    @Test
+    @DisplayName("이름이 30자를 초과하면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_nameTooLong_returnsBadRequest() throws Exception {
+        // given: 31자 이름
+        String body = signUpBody("a".repeat(31), "hong123", "password1234!");
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
+    private String signUpBody(String name, String username, String password) {
+        return """
+                {
+                  "name": "%s",
+                  "username": "%s",
+                  "password": "%s"
+                }
+                """.formatted(name, username, password);
     }
 }
