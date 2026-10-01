@@ -110,13 +110,63 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
+    @Test
+    @DisplayName("이름이 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_nameIsNull_returnsBadRequest() throws Exception {
+        // given
+        String body = signUpBody(null, "hong123", "password1234!");
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    @DisplayName("아이디가 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_usernameIsNull_returnsBadRequest() throws Exception {
+        // given
+        String body = signUpBody("홍길동", null, "password1234!");
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    @DisplayName("비밀번호가 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_passwordIsNull_returnsBadRequest() throws Exception {
+        // given
+        String body = signUpBody("홍길동", "hong123", null);
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
     private String signUpBody(String name, String username, String password) {
         return """
                 {
-                  "name": "%s",
-                  "username": "%s",
-                  "password": "%s"
+                  "name": %s,
+                  "username": %s,
+                  "password": %s
                 }
-                """.formatted(name, username, password);
+                """.formatted(toJsonValue(name), toJsonValue(username), toJsonValue(password));
+    }
+
+    // null이면 따옴표 없는 JSON null로, 아니면 문자열 리터럴로 감싼다
+    private String toJsonValue(String value) {
+        return value == null ? "null" : "\"" + value + "\"";
     }
 }
