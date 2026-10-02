@@ -7,6 +7,7 @@ import com.example.myProject.domain.member.MemberService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -110,11 +111,19 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
-    @Test
-    @DisplayName("이름이 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
-    void signUp_nameIsNull_returnsBadRequest() throws Exception {
+    // @ParameterizedTest: 같은 테스트 본문을 입력값만 바꿔 여러 번 실행한다. (@Test 대신 사용)
+    //   name 속성은 각 실행의 표시 이름이며, {index}는 실행 순번, {0}은 첫 번째 파라미터(blankName) 값이다.
+    @ParameterizedTest(name = "[{index}] 이름이 \"{0}\"이면 400을 반환한다")
+    @NullAndEmptySource // @NullAndEmptySource: null과 빈 문자열("")을 파라미터로 자동 주입한다. (String 같은 참조 타입 파라미터에 사용)
+    @ValueSource(strings = {" ", "   "}) // @ValueSource: 직접 지정한 값들을 파라미터로 주입한다. 위 소스와 함께 쓰면 입력값이 합쳐져 모두 실행된다.
+    @DisplayName("이름이 비어 있거나 공백뿐이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    // 매개변수(blankName) 주입: 직접 호출하지 않고 JUnit이 소스 애너테이션의 값을 하나씩 꺼내 메서드를 호출하며 넘겨준다.
+    //   (예: signUp_nameIsBlank_returnsBadRequest(null), (""), (" "), ("   ") 순서로 4번 호출)
+    //   주입은 이름이 아니라 위치(순서)와 타입으로 이뤄지므로 매개변수 이름은 자유롭게 지어도 된다.
+    //   이는 Spring DI가 아니라 JUnit의 ParameterResolver 확장 메커니즘이다.
+    void signUp_nameIsBlank_returnsBadRequest(String blankName) throws Exception {
         // given
-        String body = signUpBody(null, "hong123", "password1234!");
+        String body = signUpBody(blankName, "hong123", "password1234!");
 
         // when & then
         mockMvc.perform(post(SIGN_UP_URL)
@@ -125,11 +134,13 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
-    @Test
-    @DisplayName("아이디가 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
-    void signUp_usernameIsNull_returnsBadRequest() throws Exception {
+    @ParameterizedTest(name = "[{index}] 아이디가 \"{0}\"이면 400을 반환한다")
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    @DisplayName("아이디가 비어 있거나 공백뿐이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_usernameIsBlank_returnsBadRequest(String blankUsername) throws Exception {
         // given
-        String body = signUpBody("홍길동", null, "password1234!");
+        String body = signUpBody("홍길동", blankUsername, "password1234!");
 
         // when & then
         mockMvc.perform(post(SIGN_UP_URL)
@@ -140,11 +151,13 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
-    @Test
-    @DisplayName("비밀번호가 NULL이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
-    void signUp_passwordIsNull_returnsBadRequest() throws Exception {
+    @ParameterizedTest(name = "[{index}] 비밀번호가 \"{0}\"이면 400을 반환한다")
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    @DisplayName("비밀번호가 비어 있거나 공백뿐이면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_passwordIsBlank_returnsBadRequest(String blankPassword) throws Exception {
         // given
-        String body = signUpBody("홍길동", "hong123", null);
+        String body = signUpBody("홍길동", "hong123", blankPassword);
 
         // when & then
         mockMvc.perform(post(SIGN_UP_URL)
