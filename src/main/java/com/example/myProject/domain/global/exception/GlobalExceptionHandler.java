@@ -5,6 +5,7 @@ import com.example.myProject.domain.post.PostNotFoundException;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -30,6 +31,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDuplicateUsernameException(DuplicateUsernameException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)  // 409 상태 코드
                 .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
+        // 검증 실패 항목 중 첫 번째 에러의 메시지(DTO 어노테이션의 message 값)를 응답에 담음
+        String message = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)  // 400 상태 코드
+                .body(new ErrorResponse(message));
     }
 }
 
