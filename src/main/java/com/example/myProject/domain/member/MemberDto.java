@@ -9,13 +9,14 @@ import lombok.*;
 @NoArgsConstructor(force = true)
 @AllArgsConstructor
 public class MemberDto {
+    @NotBlank(message = "이름을 입력해주세요.")
     @Size(max = 30, message = "이름을 다시 확인해주세요.")
     private String name;
 
-    @NotBlank(message = "아이디를 설정하시오.")
+    @NotBlank(message = "아이디를 설정해주세요.")
     private String username;
 
-    @NotBlank(message = "비밀번호를 설정하시오.")
+    @NotBlank(message = "비밀번호를 설정해주세요.")
     private String password;
 
 
