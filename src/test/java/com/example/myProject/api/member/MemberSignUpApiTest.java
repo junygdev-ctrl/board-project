@@ -168,6 +168,41 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
+    @ParameterizedTest(name = "[{index}] 비밀번호가 \"{0}\"이면 길이 제한(8~20자) 위반으로 400을 반환한다")
+    @ValueSource(strings = {
+            "abc12!@",              // 7자
+            "abcd1234!@#$abcd12345" // 21자
+    })
+    @DisplayName("비밀번호 길이가 8~20자를 벗어나면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_passwordLengthOutOfRange_returnsBadRequest(String invalidPassword) throws Exception {
+        // given: 조합 조건(문자+숫자+기호)은 만족하고 길이만 위반하는 비밀번호
+        String body = signUpBody("홍길동", "hong123", invalidPassword);
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
+    @ParameterizedTest(name = "[{index}] 비밀번호가 \"{0}\"이면 조합 조건 위반으로 400을 반환한다")
+    @ValueSource(strings = {"123456789", "wnsduddl", "!@!#!!$@%!@"})
+    @DisplayName("비밀번호가 한 종류의 문자로만 구성되면 400 Bad Request를 반환하고 서비스는 호출되지 않는다")
+    void signUp_passwordSingleCharacterType_returnsBadRequest(String invalidPassword) throws Exception {
+        // given: 길이는 정상이지만 조합 조건만 위반하는 비밀번호
+        String body = signUpBody("홍길동", "hong123", invalidPassword);
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
     private String signUpBody(String name, String username, String password) {
         return """
                 {
