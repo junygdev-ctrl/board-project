@@ -11,12 +11,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice  // ← 모든 Controller에 적용
 public class GlobalExceptionHandler {
-// 역할: { 자바 예외 객체 -> JSON 형식의 응답 바디 + HTTP 상태 코드 (500) } 변환
-
     @ExceptionHandler(IllegalArgumentException.class)  // <- 어떤 예외를 처리할지 지정
     // .class: 하단부 참조
-    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException e) { // 예외를 HTTP 응답으로 변환
-        // ResponseEntity: Spring에서 제공하는 HTTP 응답을 나타내는 클래스이며, HTTP 상태 코드, 헤더, 바디로 이루어져 있음
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)  // 500 상태 코드
                 .body(new ErrorResponse(e.getMessage()));  // 응답 본문에 ErrorResponse 객체 저장
     }
@@ -54,26 +51,27 @@ class ErrorResponse {
 }
 
 /*
-* ~.class: ~ 클래스가 어떻게 생겼는지 정의하고 있는 '메타 데이터(설계도) 객체
-* 어노테이션은 컴파일 타임에 처리되므로, 어노테이션 어트리뷰트로 컴파일 타임 상수 혹은 클래스 정보 자체(.class)를 필요로 함
-* .class는 타입을 객체화(reify)해서 런타임에 접근 가능하도록 만드는 메커니즘
-*
-┌─────────────────────────────────────────────┐
-│        ResponseEntity<ErrorResponse>        │
-├─────────────────────────────────────────────┤
-│                                             │
-│  ┌─ HTTP Status (상태 코드)                   │
-│  │  └─→ INTERNAL_SERVER_ERROR (500)         │
-│  │                                          │
-│  ├─ Headers (응답 헤더)                       │
-│  │  └─→ Content-Type: application/json      │
-│  │                                          │
-│  └─ Body (응답 본문)                          │
-│     └─→ ErrorResponse 객체                   │
-│        { "message": "예외 메시지" }           │
-│                                             │
-└─────────────────────────────────────────────┘
-                      ↓
-         HTTP 응답으로 클라이언트에 전송
-*
-*/
+ * XxxException.class: 해당 타입의 메타데이터(설계도) 객체인 .Class 객체를 가리키는 클래스 리터럴
+ * 어노테이션 속성값은 컴파일 시점에 클래스 파일에 그대로 기록되므로, 컴파일 타임 상수나 .class 같은 리터럴만 사용 가능
+ * (참고: 제네릭은 소거되므로 List<String>.class는 사용 불가)
+ */
+
+/*
+ * ResponseEntity<ErrorResponse>: 상태 코드, 헤더, 본문을 한 번에 담는 HTTP 응답 객체
+ *
+ * ResponseEntity<ErrorResponse>
+ * ├─ HTTP Status (상태 코드)
+ * │   └─ INTERNAL_SERVER_ERROR (500)
+ * ├─ Headers (응답 헤더)
+ * │   └─ Content-Type: 직접 지정이 없으면 Accept 헤더와 메시지 컨버터의 협상 결과
+ * │                    (JSON 변환이 선택되면 application/json)
+ * └─ Body (응답 본문)
+ *     └─ ErrorResponse 객체
+ *        { "message": "예외 메시지" }
+ *
+ *               ↓
+ *   HTTP 응답으로 클라이언트에 전송
+ */
+
+// ResponseEntity.status(...).body(...): 상태 코드를 지정하고 본문을 담아 응답 객체를 생성하는 메서드 체이닝
+// "상태 코드를 정하고, 본문을 채워서, 응답 객체를 만들어 달라"의 의미.
