@@ -15,7 +15,7 @@ public class JWTUtil {
     private final SecretKey secretKey;
 
     /**
-     * 생성자에서 application.properties에 저장된 SecretKey 값을 가져와 설정
+     * 생성자에서 application.yaml에 저장된 SecretKey 값을 가져와 설정
      */
     public JWTUtil(@Value("${spring.jwt.secret}") String secret) {
         secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), Jwts.SIG.HS256.key().build().getAlgorithm());
