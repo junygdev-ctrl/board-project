@@ -1,4 +1,7 @@
 spring:
+  config:
+    import: optional:file:.env[.properties] # 프로젝트 루트의 .env를 환경 설정으로 로드
+
   application:
     name: myProject
 
