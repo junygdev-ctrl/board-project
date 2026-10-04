@@ -33,6 +33,7 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(e.getMessage()));
     }
 
+    // 따로 핸들러를 설정하지 않아도 스프링이 알아서 400 에러를 반환하지만, 일관적으로 에러 메시지를 출력하도록 따로 설정.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         // 검증 실패 항목 중 첫 번째 에러의 메시지(DTO 어노테이션의 message 값)를 응답에 담음
