@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,7 +34,10 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     // JSON 요청 본문을 담을 간단한 DTO
     @Getter
     private static class LoginDto {
+        @NotBlank(message = "아이디를 입력해주세요.")
         private String username;
+
+        @NotBlank(message = "비밀번호를 입력해주세요.")
         private String password;
     }
 
