@@ -2,10 +2,7 @@ package com.example.myProject.api.member;
 
 import com.example.myProject.domain.global.config.JWTUtil;
 import com.example.myProject.domain.global.config.SecurityConfig;
-import com.example.myProject.domain.member.Member;
-import com.example.myProject.domain.member.MemberController;
-import com.example.myProject.domain.member.MemberService;
-import com.example.myProject.domain.member.UserRole;
+import com.example.myProject.domain.member.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,12 +10,14 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,5 +63,19 @@ class MemberLoginApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REQUEST_BODY))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("아이디 혹은 패스워드 불일치 시 401 Unauthorized를 반환한다")
+    void login_failure_return_unauthorized() throws Exception {
+        // 운영에서 AuthenticationManager가 실제로 던지는 예외 타입(AuthenticationException 계열)을 사용한다
+        doThrow(new BadCredentialsException("Bad credentials"))
+                .when(authenticationManager).authenticate(any());
+
+        mockMvc.perform(post(LOGIN_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(REQUEST_BODY))
+                .andExpect(status().isUnauthorized());
+
     }
 }
