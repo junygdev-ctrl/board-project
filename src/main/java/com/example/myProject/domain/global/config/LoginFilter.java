@@ -17,6 +17,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import java.io.IOException;
+import java.util.Map;
 
 // Spring Security 내장 UsernamePasswordAuthenticationFilter를 상속하여
 // form 파라미터 대신 JSON 요청 본문으로 인증을 처리하는 RESTful 로그인 필터
@@ -24,6 +25,10 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
 
     private final JWTUtil jwtUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private static final String LOGIN_FAIL_BODY = """
+        {"status":401, "message":"아이디 및 비밀번호를 다시 확인해주세요."}
+        """;
 
     public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil) {
         super(authenticationManager);
@@ -75,5 +80,10 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 Unauthorized 응답
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+
+
+        response.getWriter().write(LOGIN_FAIL_BODY);
     }
 }
