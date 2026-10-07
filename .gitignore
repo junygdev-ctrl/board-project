@@ -74,6 +74,7 @@ target/
 
 # Spring Boot
 spring-config.properties
+application-local.yaml
 
 # Temporary Files
 *.tmp
