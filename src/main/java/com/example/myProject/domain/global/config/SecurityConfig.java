@@ -53,7 +53,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
                         .requestMatchers("/board/list", "/board/write", "/board/myPosts", "/board/updateForm", "/board/view").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
 
