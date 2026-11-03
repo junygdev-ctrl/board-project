@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.config;
 
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +24,8 @@ public class SecurityConfig {
     // private final JwtProvider jwtProvider; // 토큰 생성 및 검증을 담당하는 컴포넌트 (직접 구현 필요)
 
     private final JWTUtil jwtUtil;
+
+    private final Validator validator;
 
 
     // 비밀번호 암호화를 위한 BCryptPasswordEncoder 빈 등록
@@ -61,7 +64,7 @@ public class SecurityConfig {
 
                 // Spring Security 내장 UsernamePasswordAuthenticationFilter 자리를
                 // JSON 로그인을 처리하는 LoginFilter로 교체 (JWT 발급까지 담당)
-                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil, validator), UsernamePasswordAuthenticationFilter.class)
 
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
