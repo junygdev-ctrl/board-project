@@ -5,6 +5,9 @@ import com.example.myProject.domain.global.config.SecurityConfig;
 import com.example.myProject.domain.member.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -15,9 +18,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.stream.Stream;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -77,5 +84,52 @@ class MemberLoginApiTest {
                 .content(REQUEST_BODY))
                 .andExpect(status().isUnauthorized());
 
+    }
+
+    // @NotBlank 위반 케이스 목록 (이름, 요청 본문)
+    static Stream<Arguments> blankCredentialBodies() {
+        return Stream.of(
+                Arguments.of("username 빈 문자열", """
+                        {"username": "", "password": "testpassword"}
+                        """),
+                Arguments.of("username 공백만", """
+                        {"username": "   ", "password": "testpassword"}
+                        """),
+                Arguments.of("username null", """
+                        {"username": null, "password": "testpassword"}
+                        """),
+                Arguments.of("username 누락", """
+                        {"password": "testpassword"}
+                        """),
+                Arguments.of("password 빈 문자열", """
+                        {"username": "testuser", "password": ""}
+                        """),
+                Arguments.of("password 공백만", """
+                        {"username": "testuser", "password": "   "}
+                        """),
+                Arguments.of("password null", """
+                        {"username": "testuser", "password": null}
+                        """),
+                Arguments.of("password 누락", """
+                        {"username": "testuser"}
+                        """),
+                Arguments.of("둘 다 빈 문자열", """
+                        {"username": "", "password": ""}
+                        """),
+                Arguments.of("둘 다 누락", "{}")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("blankCredentialBodies")
+    @DisplayName("아이디 혹은 패스워드가 공백이면 401 Unauthorized를 반환한다")
+    void login_blank_credentials_return_unauthorized(String caseName, String body) throws Exception {
+        mockMvc.perform(post(LOGIN_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnauthorized());
+
+        // 검증 단계에서 걸러졌으므로 실제 인증은 시도되지 않아야 함.
+        verify(authenticationManager, never()).authenticate(any());
     }
 }
