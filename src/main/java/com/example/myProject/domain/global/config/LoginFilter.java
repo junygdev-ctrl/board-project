@@ -6,6 +6,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import org.springframework.http.MediaType;
@@ -18,11 +20,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 
 // Spring Security 내장 UsernamePasswordAuthenticationFilter를 상속하여
 // form 파라미터 대신 JSON 요청 본문으로 인증을 처리하는 RESTful 로그인 필터
 public class LoginFilter extends UsernamePasswordAuthenticationFilter {
 
+    private final Validator validator;
     private final JWTUtil jwtUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -30,9 +34,10 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         {"status":401, "message":"아이디 및 비밀번호를 다시 확인해주세요."}
         """;
 
-    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil) {
+    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil, Validator validator) {
         super(authenticationManager);
         this.jwtUtil = jwtUtil;
+        this.validator = validator;
         setFilterProcessesUrl("/api/auth/login");
     }
 
@@ -56,6 +61,14 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         try {
             LoginDto loginDto = objectMapper.readValue(request.getInputStream(), LoginDto.class);
 
+            Set<ConstraintViolation<LoginDto>> errors =
+                    validator.validate(loginDto);
+
+            if (!errors.isEmpty()) {
+                throw new AuthenticationServiceException(
+                        "아이디/비밀번호를 입력해 주세요");
+            }
+
             UsernamePasswordAuthenticationToken authRequest =
                     new UsernamePasswordAuthenticationToken(loginDto.getUsername(), loginDto.getPassword());
 
@@ -66,9 +79,10 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     }
 
     // 로그인 성공 시 JWT 토큰 발급 (세션 대신 Authorization 헤더로 응답)
+    // 메서드가 종료되면 톰캣으로 거슬러 올라와 response에 담긴 상태 줄, 헤더, 본문을 HTTP 응답 형식으로 만들어 소켓으로 전송.
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
-        Member member = (Member) authResult.getPrincipal();
+        Member member = (Member) authResult.getPrincipal(); // Authentication의 principal 필드 값을 반환하는 메서드
         String role = authResult.getAuthorities().iterator().next().getAuthority();
 
         String token = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, 60 * 60 * 1000L); // 1시간 유효 토큰 생성
