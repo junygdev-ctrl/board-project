@@ -19,7 +19,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - Spring Web, Bean Validation
 - Spring Security, JWT (jjwt 0.12.3)
 - Spring Data JPA, Querydsl 5.0.0
-- H2 (인메모리)
+- MySQL 8.0.46 (배포), H2 인메모리 (로컬 개발·테스트)
 - Thymeleaf, JavaScript (fetch)
 - JUnit 5, Mockito, MockMvc
 
@@ -32,13 +32,15 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 내 게시글 목록
 - [x] JWT 시크릿과 DB 비밀번호를 환경변수로 분리
 - [x] 회원가입 API 테스트
-- [ ] 로그인·게시글·인가 규칙 API 테스트
+- [x] 로그인 API 테스트 (성공 200, 실패 401)
+- [ ] 게시글·인가 규칙 API 테스트
 - [ ] 예외 응답 정리 (아래 "주요 API"의 알려진 문제 참고)
 - [ ] 목록 최신순 정렬
 - [ ] 목록 조회 N+1 쿼리 개선
 - [ ] 게시글 본문 길이 제한 확장 (현재 255자)
-- [ ] MySQL 전환
+- [x] 배포 환경 MySQL 전환 (`prod` 프로필)
 - [ ] API 문서 정리 (`docs/API.md`, Swagger UI)
+  - springdoc 의존성은 추가됨, `SecurityConfig`에서 `/swagger-ui/**`, `/v3/api-docs/**` 경로 미허용 상태라 토큰 없이 접근 불가
 
 ## 실행 방법
 
@@ -65,6 +67,12 @@ JDK 17 필요.
    $env:JWT_SECRET = "<32자 이상의 임의 문자열>"
    ```
 
+   또는 `.env` 파일 사용. `application.yaml`이 프로젝트 루트의 `.env`를 자동으로 읽어 들임, `.env`는 git 추적 제외.
+
+   ```bash
+   cp .env.example .env   # 복사 후 JWT_SECRET 값 입력
+   ```
+
 3. 아래 명령으로 실행. Windows 명령 프롬프트에서는 `gradlew.bat bootRun` 사용.
 
    ```bash
@@ -73,7 +81,7 @@ JDK 17 필요.
 
 4. 브라우저에서 `http://localhost:8080/login` 접속
 
-DB는 H2 인메모리, 애플리케이션 종료 시 데이터 삭제. 실행 중에는 `http://localhost:8080/h2-console`에서 JDBC URL `jdbc:h2:mem:testdb`, 사용자 `sa`로 접속해 테이블 확인 가능.
+위 방법은 로컬 실행, DB는 H2 인메모리 사용 (아래 "환경별 DB 설정" 참고).
 
 테스트도 `JWT_SECRET`이 설정된 상태에서 실행.
 
@@ -82,6 +90,52 @@ DB는 H2 인메모리, 애플리케이션 종료 시 데이터 삭제. 실행 �
 ```
 
 API 직접 호출 시 `docs/postman/board-project.postman_collection.json`을 Postman으로 가져온 뒤 `baseUrl` 변수를 `http://localhost:8080`으로 설정.
+
+## 환경별 DB 설정
+
+Spring 프로필로 환경 구분. 프로필 미지정 시 로컬(H2), `prod` 지정 시 배포(MySQL).
+
+```
+application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
+└─ application-prod.yaml  prod 프로필 활성화 시 위 값을 덮어씀 (MySQL)
+```
+
+### 로컬 (H2)
+
+- 프로필 지정 없이 실행 시 적용. `./gradlew test`도 같은 설정 사용.
+- JDBC URL `jdbc:h2:mem:testdb`, 사용자 `sa`.
+- 인메모리 DB라 애플리케이션 종료 시 데이터 삭제.
+
+### 배포 (MySQL)
+
+- `SPRING_PROFILES_ACTIVE=prod`로 실행 시 적용.
+- 테이블은 공통 설정의 `ddl-auto: update`로 애플리케이션 시작 시 자동 생성·갱신.
+- SQL 로그 출력 끔, 에러 응답에서 예외 메시지·스택 트레이스 숨김.
+
+필요한 환경변수
+
+| 이름 | 설명 |
+|------|------|
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `DB_HOST` | MySQL 서버 주소 (포트 3306 고정) |
+| `DB_NAME` | 데이터베이스 이름 |
+| `DB_PASSWORD` | `board_user` 계정 비밀번호 |
+| `JWT_SECRET` | 로컬과 동일, 32자 이상 |
+
+DB 사용자 이름은 `board_user`로 고정. MySQL에 데이터베이스와 계정을 미리 생성 필요.
+
+```sql
+CREATE DATABASE <DB_NAME> DEFAULT CHARACTER SET utf8mb4;
+CREATE USER 'board_user'@'%' IDENTIFIED BY '<DB_PASSWORD>';
+GRANT ALL PRIVILEGES ON <DB_NAME>.* TO 'board_user'@'%';
+```
+
+빌드 후 실행. 배포용 jar에는 로컬 전용 설정 `application-local.yaml` 미포함.
+
+```bash
+./gradlew bootJar
+java -jar build/libs/myProject-0.0.1-SNAPSHOT.jar
+```
 
 ## ERD
 
@@ -138,18 +192,18 @@ erDiagram
 | 로그인·조회·수정·삭제 성공 | 200 |
 | 입력값 검증 실패 | 400 |
 | 로그인 실패 | 401 |
+| 형식이 잘못되었거나 만료된 토큰으로 호출 | 401 |
 | 토큰 없이 인증이 필요한 API 호출 | 403 |
 | 없는 게시글 조회·수정·삭제 | 404 |
 | 이미 사용 중인 아이디로 회원가입 | 409 |
 
-404와 409는 `{"message": "게시글이 없습니다."}` 형식의 본문 반환.
+400·404·409는 `{"message": "게시글이 없습니다."}` 형식의 본문 반환. 로그인 실패(401)는 `{"status": 401, "message": "아이디 및 비밀번호를 다시 확인해주세요."}` 형식으로, `status` 필드가 추가로 포함.
 
 목록 조회는 `page`가 1부터 시작, 한 페이지에 10개 반환. `keyword`는 제목과 작성자 이름에서 부분 일치 검색, 응답은 Spring Data의 `Page` 형식(`content`, `totalElements`, `totalPages` 등).
 
 **알려진 문제**
 
 - 다른 사람의 게시글을 수정·삭제하려 하면 403이 아닌 500 반환.
-- 형식이 잘못되었거나 만료된 토큰을 보내면 401이 아닌 500 반환.
 
 
 ## 설계 결정과 트러블슈팅
