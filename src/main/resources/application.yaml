@@ -23,5 +23,9 @@ spring:
       ddl-auto: update
     show-sql: true
 
+  logging:
+    level:
+      org.hibernate.SQL: debug
+
   jwt:
     secret: ${JWT_SECRET} # 환경변수로 주입. 최소 256비트(32바이트) 이상 권장
