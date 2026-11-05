@@ -10,7 +10,9 @@ spring:
     secret: ${JWT_SECRET} # 환경변수에서 값을 찾음
 
   jpa:
-    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
 
   thymeleaf:
     cache: true
