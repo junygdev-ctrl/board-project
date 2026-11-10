@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import static com.example.myProject.domain.member.QMember.member;
 import static com.example.myProject.domain.post.QPost.post;
 
 import java.util.List;
@@ -20,8 +21,10 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
         // 1. 조건에 맞는 데이터 목록(Content)
         List<Post> content = queryFactory
                 .selectFrom(post) // Post 엔티티를 통째로 조회.
-                .where(titleOrMemberNameContains(keyword)) // 암묵적 JOIN
+                .leftJoin(post.member, member).fetchJoin()
+                .where(titleOrMemberNameContains(keyword)) // 암묵적 JOIN -> 위에서 명시적으로 join을 수행했으므로 미수행.
                 // 위에서 member.name을 참고하지만, 이는 필터링 용도로만 JOIN을 수행한 것이므로 member 프록시가 채워지지는 않음.
+                // -> 위에서 fetch join을 수행했으니 post의 member 필드가 영속성 컨텍스트에 채워짐.
                 .offset(pageable.getOffset())  // (시작점)
                 .limit(pageable.getPageSize())
                 .fetch();
