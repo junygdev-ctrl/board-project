@@ -19,11 +19,12 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
     public Page<Post> searchByKeyword(String keyword, Pageable pageable) {
         // 1. 조건에 맞는 데이터 목록(Content)
         List<Post> content = queryFactory
-                .selectFrom(post)              // 1. "Post 테이블에서 데이터를 찾을 건데,"
-                .where(titleOrMemberNameContains(keyword)) // 2. "검색 조건은 이거야."
-                .offset(pageable.getOffset())  // 3. "몇 번째 글부터 끊어서 가져올까?" (시작점)
-                .limit(pageable.getPageSize()) // 4. "거기서부터 딱 몇 개만 가져올까?" (개수 제한)
-                .fetch();                      // 5. "자, 조립 끝났으니 DB에 쿼리 날려서 리스트(List)로 가져와!"
+                .selectFrom(post) // Post 엔티티를 통째로 조회.
+                .where(titleOrMemberNameContains(keyword)) // 암묵적 JOIN
+                // 위에서 member.name을 참고하지만, 이는 필터링 용도로만 JOIN을 수행한 것이므로 member 프록시가 채워지지는 않음.
+                .offset(pageable.getOffset())  // (시작점)
+                .limit(pageable.getPageSize())
+                .fetch();
 
         // 2. 조건에 맞는 전체 데이터 개수(Total)
         Long total = queryFactory
