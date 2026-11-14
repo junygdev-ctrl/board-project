@@ -36,7 +36,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [ ] 게시글·인가 규칙 API 테스트
 - [ ] 예외 응답 정리 (아래 "주요 API"의 알려진 문제 참고)
 - [ ] 목록 최신순 정렬
-- [ ] 목록 조회 N+1 쿼리 개선
+- [x] 목록 조회 N+1 쿼리 개선
 - [ ] 게시글 본문 길이 제한 확장 (현재 255자)
 - [x] 배포 환경 MySQL 전환 (`prod` 프로필)
 - [ ] API 문서 정리 (`docs/API.md`, Swagger UI)
@@ -222,3 +222,24 @@ erDiagram
 - 원인: 같은 값(회원 이름)이 `member`와 `post` 두 테이블에 중복 저장.
 - 해결: `Post`가 `@ManyToOne`으로 `Member`를 참조(`member_id` 외래 키), 작성자 이름은 조회 시 회원에서 가져옴.
 - 결과: 이름은 `member` 테이블 한 곳에만 저장, "본인 게시글만 수정·삭제" 검사도 이름이 아닌 회원 id 비교로 처리.
+
+### 게시글 목록 조회 시 N+1 쿼리 발생
+
+- 문제: `GET /api/posts`로 게시글 10개를 조회하면 게시글 SELECT 1번에 작성자(`member`) SELECT 10번이 더해져 총 11번의 쿼리 실행. 페이지 크기가 커질수록 쿼리 수도 함께 증가.
+- 원인: `Post.member`가 지연 로딩(`FetchType.LAZY`)이라 게시글만 조회하면 `member`는 빈 프록시 상태. 목록을 DTO로 변환하는 과정에서 `getWriterName()`이 호출될 때마다 게시글별로 `member`를 개별 조회. 검색 조건의 `post.member.name`은 필터링용 암묵적 JOIN일 뿐이라 `member`를 채워 주지 않음.
+- 해결: `PostRepositoryCustomImpl.searchByKeyword`에 `leftJoin(post.member, member).fetchJoin()`을 명시해 게시글과 작성자를 한 번의 쿼리로 함께 조회. 전체 개수를 세는 count 쿼리에는 fetch join을 쓰지 않고 기존대로 유지.
+
+  ```java
+  queryFactory
+          .selectFrom(post)
+          .leftJoin(post.member, member).fetchJoin() // 작성자까지 한 번에 로딩
+          .where(titleOrMemberNameContains(keyword))
+          .offset(pageable.getOffset())
+          .limit(pageable.getPageSize())
+          .fetch();
+  ```
+
+- 결과: 목록 조회 쿼리가 11번에서 1번으로 감소 (count 쿼리 1번은 별도). `application.yaml`의 `show-sql`, `format_sql` 설정으로 실행된 SQL을 로그에서 확인 가능.
+- 참고
+  - `@ManyToOne`(N:1) 대상 fetch join은 결과 행 수가 늘지 않아 `offset`/`limit` 페이징과 함께 써도 안전. 컬렉션(1:N) fetch join은 메모리 페이징 문제가 생기므로 별도 대응 필요.
+  - `GET /api/posts/my`는 조회 결과의 작성자가 모두 본인 한 명이라 `member` 조회가 최대 1번에 그쳐 영향이 작으므로 이번에는 적용하지 않음.
