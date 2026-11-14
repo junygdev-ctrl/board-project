@@ -32,7 +32,7 @@
     },
     {
       "key": "password",
-      "value": "P@ssw0rd!",
+      "value": "",
       "type": "string"
     },
     {
@@ -65,7 +65,8 @@
                 "exec": [
                   "// 실행할 때마다 중복되지 않는 계정을 만들어, 반복 실행해도 409/예외가 나지 않도록 합니다.",
                   "pm.collectionVariables.set('username', 'tester' + Date.now());",
-                  "pm.collectionVariables.set('password', 'P@ssw0rd!');",
+                  "// 비밀번호는 파일에 하드코딩하지 않고, 실행할 때마다 임의로 생성합니다.",
+                  "pm.collectionVariables.set('password', 'Pw!' + Math.random().toString(36).slice(2, 12));",
                   "pm.collectionVariables.set('name', '테스터');"
                 ]
               }
@@ -255,6 +256,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
               }
             ],
             "body": {
@@ -296,6 +301,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
               }
             ],
             "body": {
@@ -342,6 +351,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
               }
             ],
             "body": {
@@ -398,7 +411,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts?page=1",
               "host": ["{{baseUrl}}"],
@@ -445,7 +463,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts?page=1&keyword={{postTitle}}",
               "host": ["{{baseUrl}}"],
@@ -497,7 +520,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/my?page=1",
               "host": ["{{baseUrl}}"],
@@ -544,7 +572,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/{{postId}}",
               "host": ["{{baseUrl}}"],
@@ -576,7 +609,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/999999",
               "host": ["{{baseUrl}}"],
@@ -620,6 +658,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
               }
             ],
             "body": {
@@ -663,7 +705,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/{{postId}}",
               "host": ["{{baseUrl}}"],
@@ -694,7 +741,12 @@
           ],
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/{{postId}}",
               "host": ["{{baseUrl}}"],
@@ -722,7 +774,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{jwt}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/posts/{{postId}}",
               "host": ["{{baseUrl}}"],
