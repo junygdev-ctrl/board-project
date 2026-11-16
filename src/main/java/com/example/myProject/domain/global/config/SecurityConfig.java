@@ -54,8 +54,9 @@ public class SecurityConfig {
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
-                        .requestMatchers("/board/list", "/board/write", "/board/myPosts", "/board/updateForm", "/board/view").permitAll()
+                        .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/css/**", "/js/**", "/favicon.ico", "/h2-console/**", "/error").permitAll()
+                        .requestMatchers("/board/list", "/board/write", "/board/updateForm", "/board/view").permitAll()
+
                         .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
 
