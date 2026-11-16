@@ -27,6 +27,7 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
                 // -> 위에서 fetch join을 수행했으니 post의 member 필드가 영속성 컨텍스트에 채워짐.
                 .offset(pageable.getOffset())  // (시작점)
                 .limit(pageable.getPageSize())
+                .orderBy(post.id.desc())
                 .fetch();
 
         // 2. 조건에 맞는 전체 데이터 개수(Total)
@@ -47,6 +48,7 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
                 .where(isMemberIdEq(memberId))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
+                .orderBy(post.id.desc())
                 .fetch();
 
         Long total = queryFactory
@@ -65,6 +67,7 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
                 .where(isMemberIdEq(memberId), titleOrMemberNameContains(keyword))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
+                .orderBy(post.id.desc())
                 .fetch();
 
         Long total = queryFactory

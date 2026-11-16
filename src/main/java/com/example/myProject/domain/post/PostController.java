@@ -20,7 +20,7 @@ public class PostController {
     @GetMapping("/api/posts")
     public Page<PostListItemDto> list(@RequestParam(name = "page", defaultValue = "1") int page,
                                        @RequestParam(name = "keyword", required = false) String keyword) {
-        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("id").descending());
+        Pageable pageable = PageRequest.of(page - 1, 10);
 
         Page<Post> postPage = postService.searchPostListByKeyword(keyword, pageable);
 
@@ -31,7 +31,7 @@ public class PostController {
     public Page<PostListItemDto> myPosts(@AuthenticationPrincipal Member member,
                                           @RequestParam(name = "page", defaultValue = "1") int page,
                                           @RequestParam(name = "keyword", required = false) String keyword) {
-        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("id").descending());
+        Pageable pageable = PageRequest.of(page - 1, 10);
 
         Page<Post> postPage = postService.searchPostListByUserId(keyword, member.getId(), pageable);
 
