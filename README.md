@@ -244,3 +244,25 @@ erDiagram
 - 참고
   - `@ManyToOne`(N:1) 대상 fetch join은 결과 행 수가 늘지 않아 `offset`/`limit` 페이징과 함께 써도 안전. 컬렉션(1:N) fetch join은 메모리 페이징 문제가 생기므로 별도 대응 필요.
   - `GET /api/posts/my`는 조회 결과의 작성자가 모두 본인 한 명이라 `member` 조회가 최대 1번에 그쳐 영향이 작으므로 이번에는 적용하지 않음.
+
+### 동일 username 동시 회원가입 시 중복 저장 (경쟁 조건)
+
+- 문제: 같은 username으로 회원가입 요청이 동시에 들어오면 중복 아이디의 회원이 여러 건 저장.
+- 원인: `createMember()`가 `findByUsername()`으로 중복을 확인한 뒤 저장하는 구조(check-then-act)라 조회와 저장이 원자적이지 않음. 두 요청이 모두 "없음"을 확인한 직후 둘 다 INSERT 수행. DB에도 `username` UNIQUE 제약이 없어 막지 못함.
+- 해결: 중복 방지의 최종 책임을 애플리케이션 조회가 아닌 DB 제약으로 이동.
+  - `Member.username`에 `@Column(unique = true)` 지정.
+  - `save()` 대신 `saveAndFlush()` 사용. `save()`는 INSERT가 트랜잭션 커밋 시점까지 미뤄져 `try-catch` 밖에서 예외가 발생하므로, 즉시 flush해 예외를 메서드 안에서 처리.
+  - DB의 `DataIntegrityViolationException`을 `DuplicateUsernameException`으로 변환해 409 응답 유지.
+
+  ```java
+  try {
+      memberRepository.saveAndFlush(member); // INSERT를 즉시 실행해 UNIQUE 위반을 이 자리에서 감지
+  } catch (DataIntegrityViolationException e) {
+      throw new DuplicateUsernameException("이미 사용 중인 아이디입니다.");
+  }
+  ```
+
+- 결과: `MemberServiceConcurrencyTest`에서 동일 username으로 10개 스레드가 동시에 가입 요청 시 1건만 저장, 나머지 9건은 `DuplicateUsernameException`으로 처리됨을 확인. `CountDownLatch`로 모든 스레드를 같은 시점에 출발시켜 경쟁 상황 재현.
+- 참고
+  - 기존 `findByUsername()` 선조회는 일반적인 중복을 빠르게 알려 주는 용도로 유지. 동시 요청까지 막는 실제 보장은 DB UNIQUE 제약.
+  - `prod` 프로필은 `ddl-auto: validate`라 UNIQUE 제약이 자동 반영되지 않으므로 RDS 테이블에 직접 적용.
