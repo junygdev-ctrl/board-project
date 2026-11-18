@@ -60,6 +60,14 @@ public class SecurityConfig {
                         .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
 
+                .exceptionHandling(e ->
+                        e.authenticationEntryPoint(
+                                        (req, res, ex) ->
+                                                res.sendError(401))
+                                .accessDeniedHandler(
+                                        (req, res, ex) ->
+                                                res.sendError(403)))
+
                 // JWT 필터 추가 (UsernamePasswordAuthenticationFilter 자리를 대체하는 LoginFilter 이전에 실행)
                 .addFilterBefore(new JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class)
 
