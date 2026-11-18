@@ -26,6 +26,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 ## 진행 상태
 
 - [x] 회원가입 (비밀번호 BCrypt 암호화, 입력값 검증, 아이디 중복 검사)
+- [x] 동일 username 동시 가입 경쟁 조건 해결 (UNIQUE 제약 + 동시성 테스트)
 - [x] 로그인 (JWT 발급, 유효 시간 1시간)
 - [x] 게시글 CRUD (수정·삭제는 작성자 본인만 가능)
 - [x] 게시글 목록 페이징 (10개씩), 제목·작성자 이름 검색
@@ -109,7 +110,7 @@ application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
 ### 배포 (MySQL)
 
 - `SPRING_PROFILES_ACTIVE=prod`로 실행 시 적용.
-- 테이블은 공통 설정의 `ddl-auto: update`로 애플리케이션 시작 시 자동 생성·갱신.
+- `application-prod.yaml`에서 `ddl-auto: validate`로 설정, 시작 시 엔티티와 테이블 구조가 일치하는지만 검증하고 테이블은 자동 생성·수정하지 않음. 스키마 변경은 DB에 직접 반영 필요 (예: `ALTER TABLE member ADD UNIQUE (username);`).
 - SQL 로그 출력 끔, 에러 응답에서 예외 메시지·스택 트레이스 숨김.
 
 필요한 환경변수
@@ -144,9 +145,9 @@ erDiagram
     MEMBER ||--o{ POST : "작성"
     MEMBER {
         bigint id PK
-        varchar name "NOT NULL"
-        varchar username "로그인 아이디"
-        varchar password "BCrypt 해시"
+        varchar name "NOT NULL, 최대 30자"
+        varchar username "UNIQUE, NOT NULL, 최대 50자, 로그인 아이디"
+        varchar password "NOT NULL, BCrypt 해시"
         enum role "USER, ADMIN"
     }
     POST {
