@@ -1,7 +1,8 @@
 package com.example.myProject.domain.global.exception;
 
-import com.example.myProject.domain.member.DuplicateUsernameException;
-import com.example.myProject.domain.post.PostNotFoundException;
+import com.example.myProject.domain.member.exception.DuplicateUsernameException;
+import com.example.myProject.domain.post.exception.PostAccessDeniedException;
+import com.example.myProject.domain.post.exception.PostNotFoundException;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404 상태 코드
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(PostAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handlePostAccessDeniedException(PostAccessDeniedException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)  // 403 상태 코드
                 .body(new ErrorResponse(e.getMessage()));
     }
 
