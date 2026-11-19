@@ -1,5 +1,7 @@
 package com.example.myProject.domain.post;
 
+import com.example.myProject.domain.post.exception.PostAccessDeniedException;
+import com.example.myProject.domain.post.exception.PostNotFoundException;
 import com.example.myProject.domain.member.Member;
 import com.example.myProject.domain.member.MemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +47,7 @@ public class PostService {
         Post post = findById(postDto.getId());
 
         if (!post.getMember().getId().equals(memberId)) {
-            throw new IllegalArgumentException("본인 게시글만 수정할 수 있습니다.");
+            throw new PostAccessDeniedException("본인 게시글만 수정할 수 있습니다.");
         }
 
         post.update(postDto.getTitle(), postDto.getContent());
@@ -67,7 +69,7 @@ public class PostService {
         Post post = findById(id);
 
         if (!post.getMember().getId().equals(memberId)) {
-            throw new IllegalArgumentException("본인 게시글만 삭제할 수 있습니다.");
+            throw new PostAccessDeniedException("본인 게시글만 삭제할 수 있습니다.");
         }
 
         postRepository.deleteById(id);
