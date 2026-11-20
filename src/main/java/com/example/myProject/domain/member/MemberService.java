@@ -1,5 +1,6 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
