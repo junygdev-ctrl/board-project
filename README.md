@@ -39,7 +39,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 목록 조회 N+1 쿼리 개선
 - [ ] 게시글 본문 길이 제한 확장 (현재 255자)
 - [x] 배포 환경 MySQL 전환 (`prod` 프로필)
-- [ ] API 문서 정리 (`docs/API.md`, Swagger UI)
+- [ ] API 문서 정리 (Swagger UI)
   - springdoc 의존성은 추가됨, `SecurityConfig`에서 `/swagger-ui/**`, `/v3/api-docs/**` 경로 미허용 상태라 토큰 없이 접근 불가
 
 ## 실행 방법
