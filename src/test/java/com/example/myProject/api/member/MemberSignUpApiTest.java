@@ -1,6 +1,6 @@
 package com.example.myProject.api.member;
 
-import com.example.myProject.domain.member.DuplicateUsernameException;
+import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import com.example.myProject.domain.member.MemberController;
 import com.example.myProject.domain.member.MemberDto;
 import com.example.myProject.domain.member.MemberService;
