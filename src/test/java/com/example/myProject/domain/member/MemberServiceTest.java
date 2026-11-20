@@ -1,5 +1,6 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
