@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * docs/API.md 의 게시글(Post) CRUD API 명세에 대한 MockMvc 기반 테스트.
+ * README.md "주요 API"의 게시글(Post) CRUD API 명세에 대한 MockMvc 기반 테스트.
  * JWTFilter/LoginFilter는 인증 발급 자체의 관심사이므로, addFilters=false로 비활성화하고
  * SecurityContext에 인증된 Member를 직접 주입해 컨트롤러 + 서비스 로직만 검증합니다.
  */

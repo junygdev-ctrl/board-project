@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * docs/API.md 의 회원가입 API 명세에 대한 MockMvc 기반 테스트.
+ * README.md "주요 API"의 회원가입 API 명세에 대한 MockMvc 기반 테스트.
  * /api/auth/signup은 SecurityConfig에서 permitAll이므로 인증 없이 호출합니다.
  */
 @SpringBootTest
