@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Board Project API",
-    "description": "docs/API.md 명세 기반 게시판 프로젝트 REST API 테스트 컬렉션.\n\n실행 방법:\n1. 애플리케이션을 실행합니다 (기본 포트 8080).\n2. 이 컬렉션을 선택하고 Run 버튼으로 전체 실행합니다.\n3. 회원가입 → 로그인(JWT 발급) → 게시글 CRUD 순으로 자동 연결되어 실행됩니다.\n\n인증: 로그인 응답의 Authorization 헤더에서 JWT를 추출해 collection variable `token`에 저장하고,\n컬렉션 레벨 Bearer Auth로 이후 요청에 자동 적용됩니다.",
+    "description": "README.md \"주요 API\" 절 명세 기반 게시판 프로젝트 REST API 테스트 컬렉션.\n\n실행 방법:\n1. 애플리케이션을 실행합니다 (기본 포트 8080).\n2. 이 컬렉션을 선택하고 Run 버튼으로 전체 실행합니다.\n3. 회원가입 → 로그인(JWT 발급) → 게시글 CRUD 순으로 자동 연결되어 실행됩니다.\n\n인증: 로그인 응답의 Authorization 헤더에서 JWT를 추출해 collection variable `token`에 저장하고,\n컬렉션 레벨 Bearer Auth로 이후 요청에 자동 적용됩니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -334,7 +334,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "// SecurityConfig에서 formLogin/httpBasic을 모두 끈 상태라 기본 EntryPoint가 403을 반환합니다.",
-                  "// 명세(docs/API.md)는 401을 기대하므로 둘 다 허용하되, 인증이 실제로 막히는지를 검증합니다.",
+                  "// README.md 명세는 토큰 없는 호출을 403으로 정의하지만, 401도 허용하여 인증이 실제로 막히는지를 검증합니다.",
                   "pm.test('인증 없이 접근하면 차단됨 (401 또는 403)', function () {",
                   "    pm.expect([401, 403]).to.include(pm.response.code);",
                   "});"
