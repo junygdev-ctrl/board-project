@@ -21,16 +21,14 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
 
-
-
-  logging:
-    level:
-      org.hibernate.SQL: debug
-
   jwt:
     secret: ${JWT_SECRET} # 환경변수로 주입. 최소 256비트(32바이트) 이상 권장
+
+logging:
+  level:
+    org.hibernate.SQL: debug
