@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.config;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -18,69 +19,17 @@ public class JWTUtil {
      * 생성자에서 application.yaml에 저장된 SecretKey 값을 가져와 설정
      */
     public JWTUtil(@Value("${spring.jwt.secret}") String secret) {
-        secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), Jwts.SIG.HS256.key().build().getAlgorithm());
+        secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),
+                Jwts.SIG.HS256.key().build()
+                        .getAlgorithm());
     }
 
-    /**
-     * JWT에서 id 추출
-     */
-    public Long getId(String token) {
-        String id = Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getPayload()
-                .get("id", String.class);
-        return Long.valueOf(id);
-    }
-
-    /**
-     * JWT에서 name 추출
-     */
-    public String getName(String token) {
+    public Claims getClaims(String token) {
         return Jwts.parser()
                 .verifyWith(secretKey)
                 .build()
                 .parseClaimsJws(token)
-                .getPayload()
-                .get("name", String.class);
-    }
-
-    /**
-     * JWT에서 username 추출
-     */
-    public String getUsername(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getPayload()
-                .get("username", String.class);
-    }
-
-    /**
-     * JWT에서 role(권한) 추출
-     */
-    public String getRole(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getPayload()
-                .get("role", String.class);
-    }
-
-    /**
-     * JWT 만료 여부 확인
-     */
-    public Boolean isTokenExpired(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getPayload()
-                .getExpiration()
-                .before(new Date());
+                .getPayload();
     }
 
     /**

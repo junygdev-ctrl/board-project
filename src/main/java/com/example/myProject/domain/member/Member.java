@@ -19,16 +19,20 @@ public class Member implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 1000, nullable = false)
+    @Column(length = 30, nullable = false)
     private String name;
+
+    @Column(unique = true, length = 50, nullable = false)
     private String username;
+
+    @Column(nullable = false)
     private String password;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private UserRole role; // (USER, ADMIN)
 
-    public Member(String name, String username, String password,UserRole role) {
+    public Member(String name, String username, String password, UserRole role) {
         this.name = name;
         this.username = username;
         this.password = password;

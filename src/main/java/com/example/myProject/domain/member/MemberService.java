@@ -1,11 +1,11 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.IllformedLocaleException;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +30,11 @@ public class MemberService {
                 UserRole.USER
         );
 
-        memberRepository.save(member);
+        try {
+            memberRepository.saveAndFlush(member); // 영속성 컨텍스트(, ActionQueue)에 등록 후 flush 수행.
+        } catch (DataIntegrityViolationException e) {
+            throw new DuplicateUsernameException("이미 사용 중인 아이디입니다.");
+        }
     }
 
     @Transactional
