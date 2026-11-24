@@ -1,10 +1,6 @@
-package com.example.myProject.domain.post;
+package com.example.myProject.domain.post.dto;
 
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import com.example.myProject.domain.post.Post;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,19 +11,12 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PostDetailResponseDto {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String name;
-
-    @NotBlank(message = "제목은 필수입니다.")
-    @Size(max = 1000, message = "제목은 1000자 이내여야 합니다.")
     private String title;
-
-    @NotBlank(message = "내용은 필수입니다.")
     private String content;
 
+    // Entity -> DTO (응답용 메서드)
     public static PostDetailResponseDto from(Post post) {
         return new PostDetailResponseDto(
                 post.getId(),

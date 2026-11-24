@@ -4,7 +4,8 @@ import com.example.myProject.domain.member.Member;
 import com.example.myProject.domain.member.MemberRepository;
 import com.example.myProject.domain.member.UserRole;
 import com.example.myProject.domain.post.Post;
-import com.example.myProject.domain.post.PostDto;
+import com.example.myProject.domain.post.dto.PostCreateDto;
+import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.PostRepository;
 import com.example.myProject.domain.post.PostService;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,7 @@ public class PostServiceTest2 {
     @DisplayName("Save Test")
     void createPostTest() {
         Member member = createMember();
-        PostDto dto = new PostDto("title", "content");
+        PostCreateDto dto = new PostCreateDto("title", "content");
 
         postService.createPost(member.getId(), dto);
 
@@ -52,7 +53,7 @@ public class PostServiceTest2 {
     @DisplayName("게시글 생성 시 정상적으로 저장되는지 확인")
     void createPostSuccessfully() {
         Member member = createMember();
-        PostDto dto = new PostDto("title", "content");
+        PostCreateDto dto = new PostCreateDto("title", "content");
 
         postService.createPost(member.getId(), dto);
 
@@ -68,7 +69,7 @@ public class PostServiceTest2 {
     @DisplayName("빈 제목으로 게시글 생성 시 저장되는지 확인")
     void createPostWithEmptyTitle() {
         Member member = createMember();
-        PostDto dto = new PostDto("", "content");
+        PostCreateDto dto = new PostCreateDto("", "content");
 
         postService.createPost(member.getId(), dto);
 
@@ -81,7 +82,7 @@ public class PostServiceTest2 {
     @DisplayName("특수문자가 포함된 게시글 생성 시 정상적으로 저장되는지 확인")
     void createPostWithSpecialCharacters() {
         Member member = createMember();
-        PostDto dto = new PostDto("@#$%^&*()", "내용***");
+        PostCreateDto dto = new PostCreateDto("@#$%^&*()", "내용***");
 
         postService.createPost(member.getId(), dto);
 
@@ -95,7 +96,7 @@ public class PostServiceTest2 {
     void createPostWithLongTitle() {
         Member member = createMember();
         String longTitle = "a".repeat(1000);
-        PostDto dto = new PostDto(longTitle, "content");
+        PostCreateDto dto = new PostCreateDto(longTitle, "content");
 
         postService.createPost(member.getId(), dto);
 
@@ -108,9 +109,9 @@ public class PostServiceTest2 {
     @DisplayName("다중 게시글 생성 시 각각 저장되는지 확인")
     void createMultiplePosts() {
         Member member = createMember();
-        PostDto dto1 = new PostDto("title1", "content1");
-        PostDto dto2 = new PostDto("title2", "content2");
-        PostDto dto3 = new PostDto("title3", "content3");
+        PostCreateDto dto1 = new PostCreateDto("title1", "content1");
+        PostCreateDto dto2 = new PostCreateDto("title2", "content2");
+        PostCreateDto dto3 = new PostCreateDto("title3", "content3");
 
         postService.createPost(member.getId(), dto1);
         postService.createPost(member.getId(), dto2);
@@ -124,7 +125,7 @@ public class PostServiceTest2 {
     @DisplayName("공백만 있는 내용으로 게시글 생성 시 저장되는지 확인")
     void createPostWithOnlyWhitespaceContent() {
         Member member = createMember();
-        PostDto dto = new PostDto("title", "   ");
+        PostCreateDto dto = new PostCreateDto("title", "   ");
 
         postService.createPost(member.getId(), dto);
 
@@ -142,13 +143,12 @@ public class PostServiceTest2 {
         Post savedPost = postRepository.save(post);
         Long savedId = savedPost.getId();
 
-        PostDto postDto = new PostDto();
+        PostUpdateDto postDto = new PostUpdateDto();
 
-        postDto.setId(savedId);
         postDto.setTitle("updated title");
         postDto.setContent("updated content");
 
-        postService.updatePost(member.getId(), postDto);
+        postService.updatePost(member.getId(), postDto, savedId);
 
         Post updatedPost = postService.findById(savedId);
 

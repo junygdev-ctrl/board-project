@@ -74,7 +74,7 @@ class PostAccessDeniedApiTest {
     @DisplayName("타인 게시글 수정 시 403 Forbidden과 메시지를 반환한다")
     void update_otherMembersPost_returnsForbidden() throws Exception {
         willThrow(new PostAccessDeniedException("본인 게시글만 수정할 수 있습니다."))
-                .given(postService).updatePost(anyLong(), any());
+                .given(postService).updatePost(anyLong(), any(), anyLong());
 
         mockMvc.perform(put(POST_URL)
                         .with(loginAs(2L))

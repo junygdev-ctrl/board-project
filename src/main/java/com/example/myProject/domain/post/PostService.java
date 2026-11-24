@@ -1,5 +1,7 @@
 package com.example.myProject.domain.post;
 
+import com.example.myProject.domain.post.dto.PostCreateDto;
+import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
 import com.example.myProject.domain.post.exception.PostNotFoundException;
 import com.example.myProject.domain.member.Member;
@@ -34,30 +36,23 @@ public class PostService {
     }
 
     @Transactional
-    public void createPost(Long userId, PostDto postDto) {
+    public void createPost(Long userId, PostCreateDto postCreateDto) {
         Member member = memberRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-        Post post = new Post(member, postDto.getTitle(), postDto.getContent());
+        Post post = new Post(member, postCreateDto.getTitle(), postCreateDto.getContent());
         postRepository.save(post);
     }
 
     @Transactional
-    public void updatePost(Long memberId, PostDto postDto) {
-        Post post = findById(postDto.getId());
+    public void updatePost(Long memberId, PostUpdateDto postUpdateDto, Long postId) {
+        Post post = findById(postId);
 
         if (!post.getMember().getId().equals(memberId)) {
             throw new PostAccessDeniedException("본인 게시글만 수정할 수 있습니다.");
         }
 
-        post.update(postDto.getTitle(), postDto.getContent());
-        /* 트랜잭션 커밋 직전 "더티 체킹" 수행
-
-         <흐름 정리>
-         1. Hibernate: - Entity 객체의 변경사항 감지 (Dirty Checking)
-                       - 변경된 속성을 기반으로 UPDATE SQL 생성
-         2. Spring Transaction Manager: 트랜잭션 커밋 시 JDBC를 통해 DB에 전송
-        */
+        post.update(postUpdateDto.getTitle(), postUpdateDto.getContent());
     }
 
     public Page<Post> getPostList(Pageable pageable) {
