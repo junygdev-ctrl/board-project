@@ -2,7 +2,7 @@ package com.example.myProject.api.member;
 
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import com.example.myProject.domain.member.MemberController;
-import com.example.myProject.domain.member.MemberDto;
+import com.example.myProject.domain.member.dto.MemberCreateDto;
 import com.example.myProject.domain.member.MemberService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -72,9 +72,9 @@ class MemberSignUpApiTest {
                 .andExpect(status().isCreated());
 
         // then: 서비스가 받은 DTO를 가로채서 필드 값을 확인한다
-        ArgumentCaptor<MemberDto> captor = ArgumentCaptor.forClass(MemberDto.class);
+        ArgumentCaptor<MemberCreateDto> captor = ArgumentCaptor.forClass(MemberCreateDto.class);
         verify(memberService).createMember(captor.capture());
-        MemberDto bound = captor.getValue();
+        MemberCreateDto bound = captor.getValue();
 
         assertThat(bound.getName()).isEqualTo("홍길동");
         assertThat(bound.getUsername()).isEqualTo("hong123");

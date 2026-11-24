@@ -1,7 +1,7 @@
 package com.example.myProject.legacy;
 
 import com.example.myProject.domain.member.Member;
-import com.example.myProject.domain.member.MemberDto;
+import com.example.myProject.domain.member.dto.MemberCreateDto;
 import com.example.myProject.domain.member.MemberRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -45,7 +45,7 @@ class MemberApiTest {
     @Test
     @DisplayName("POST /api/auth/signup - 회원가입 성공 시 비밀번호가 암호화되어 저장됨")
     void signUp() throws Exception {
-        MemberDto dto = new MemberDto("홍길동", "hong123", "P@ssw0rd!");
+        MemberCreateDto dto = new MemberCreateDto("홍길동", "hong123", "P@ssw0rd!");
 
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)

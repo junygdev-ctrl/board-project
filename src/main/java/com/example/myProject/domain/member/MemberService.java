@@ -1,5 +1,6 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.dto.MemberCreateDto;
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,7 +16,7 @@ public class MemberService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void createMember(MemberDto input) {
+    public void createMember(MemberCreateDto input) {
         memberRepository.findByUsername(input.getUsername())
                 .ifPresent(m -> {
                     throw new DuplicateUsernameException("이미 사용 중인 아이디입니다.");

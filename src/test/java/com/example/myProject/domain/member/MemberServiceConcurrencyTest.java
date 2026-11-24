@@ -1,5 +1,6 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.dto.MemberCreateDto;
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +48,7 @@ class MemberServiceConcurrencyTest {
         List<Throwable> unexpected = new CopyOnWriteArrayList<>();
 
         for (int i = 0; i < THREAD_COUNT; i++) {
-            MemberDto request = new MemberDto("user" + i, SAME_USERNAME, "password1234!");
+            MemberCreateDto request = new MemberCreateDto("user" + i, SAME_USERNAME, "password1234!");
             executor.submit(() -> {
                 ready.countDown();
                 try {
