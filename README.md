@@ -33,7 +33,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] JWT 시크릿과 DB 비밀번호를 환경변수로 분리
 - [x] 회원가입 API 테스트
 - [x] 로그인 API 테스트 (성공 200, 실패 401)
-- [ ] 게시글·인가 규칙 API 테스트
+- [x] 게시글·인가 규칙 API 테스트
 - [ ] 예외 응답 정리
 - [ ] 목록 최신순 정렬
 - [x] 목록 조회 N+1 쿼리 개선
@@ -235,7 +235,7 @@ erDiagram
           .fetch();
   ```
 
-- 결과: 목록 조회 쿼리가 11번에서 1번으로 감소 (count 쿼리 1번은 별도). `application.yaml`의 `show-sql`, `format_sql` 설정으로 실행된 SQL을 로그에서 확인 가능.
+- 결과: 목록 조회 쿼리가 11번에서 1번으로 감소 (count 쿼리 1번은 별도). `application.yaml`의 `logging.level.org.hibernate.SQL: debug`와 `format_sql` 설정으로 실행된 SQL을 로그에서 확인 가능. `show-sql`은 같은 SQL이 중복 출력되어 꺼 둠.
 - 참고
   - `@ManyToOne`(N:1) 대상 fetch join은 결과 행 수가 늘지 않아 `offset`/`limit` 페이징과 함께 써도 안전. 컬렉션(1:N) fetch join은 메모리 페이징 문제가 생기므로 별도 대응 필요.
   - `GET /api/posts/my`는 조회 결과의 작성자가 모두 본인 한 명이라 `member` 조회가 최대 1번에 그쳐 영향이 작으므로 이번에는 적용하지 않음.
