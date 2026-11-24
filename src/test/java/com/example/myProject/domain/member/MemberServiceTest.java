@@ -1,5 +1,6 @@
 package com.example.myProject.domain.member;
 
+import com.example.myProject.domain.member.dto.MemberCreateDto;
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ class MemberServiceTest {
         when(memberRepository.findByUsername("hong123")).thenReturn(Optional.of(existingMember));
 
         // name, password는 다르지만 username만 동일한 신규 가입 요청
-        MemberDto duplicateRequest = new MemberDto("새로운유저", "hong123", "newPassword1234!");
+        MemberCreateDto duplicateRequest = new MemberCreateDto("새로운유저", "hong123", "newPassword1234!");
 
         // when & then
         assertThatThrownBy(() -> memberService.createMember(duplicateRequest))

@@ -1,5 +1,6 @@
-package com.example.myProject.domain.member;
+package com.example.myProject.domain.member.dto;
 
+import com.example.myProject.domain.member.Member;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -9,7 +10,7 @@ import lombok.*;
 @Getter
 @NoArgsConstructor(force = true)
 @AllArgsConstructor
-public class MemberDto {
+public class MemberCreateDto {
     @NotBlank(message = "이름을 입력해주세요.")
     @Size(max = 30, message = "이름을 다시 확인해주세요.")
     private String name;
@@ -27,8 +28,8 @@ public class MemberDto {
 
 
     // "내 정보" 화면에 렌더링
-    public MemberDto from(Member member) {
-        return new MemberDto(
+    public MemberCreateDto from(Member member) {
+        return new MemberCreateDto(
                 member.getName(),
                 member.getUsername(),
                 member.getPassword()
