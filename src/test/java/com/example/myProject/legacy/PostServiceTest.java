@@ -4,7 +4,8 @@ import com.example.myProject.domain.member.Member;
 import com.example.myProject.domain.member.MemberRepository;
 import com.example.myProject.domain.member.UserRole;
 import com.example.myProject.domain.post.Post;
-import com.example.myProject.domain.post.PostDto;
+import com.example.myProject.domain.post.dto.PostCreateDto;
+import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.PostRepository;
 import com.example.myProject.domain.post.PostService;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +36,7 @@ public class PostServiceTest {
     void createPostTest() {
         // createPost가 userId를 요구하도록 변경되어, 테스트용 회원을 먼저 저장합니다.
         Member member = memberRepository.save(new Member("작성자", "author", "password", UserRole.USER));
-        PostDto dto = new PostDto("title", "content");
+        PostCreateDto dto = new PostCreateDto("title", "content");
 
         postService.createPost(member.getId(), dto);
 
@@ -54,13 +55,12 @@ public class PostServiceTest {
         Post savedPost = postRepository.save(post);
         Long savedId = savedPost.getId();
 
-        PostDto postDto = new PostDto();
+        PostUpdateDto postDto = new PostUpdateDto();
 
-        postDto.setId(savedId);
         postDto.setTitle("updated title");
         postDto.setContent("updated content");
 
-        postService.updatePost(member.getId(), postDto);
+        postService.updatePost(member.getId(), postDto, savedId);
 
         Post updatedPost = postService.findById(savedId);
 

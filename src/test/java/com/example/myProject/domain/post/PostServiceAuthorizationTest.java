@@ -3,6 +3,7 @@ package com.example.myProject.domain.post;
 import com.example.myProject.domain.member.Member;
 import com.example.myProject.domain.member.MemberRepository;
 import com.example.myProject.domain.member.UserRole;
+import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,9 +55,9 @@ class PostServiceAuthorizationTest {
         Post post = postWrittenBy(AUTHOR_ID);
         when(postRepository.findById(POST_ID)).thenReturn(Optional.of(post));
 
-        PostDto dto = new PostDto(POST_ID, "바꾼 제목", "바꾼 내용");
+        PostUpdateDto dto = new PostUpdateDto("바꾼 제목", "바꾼 내용");
 
-        assertThatThrownBy(() -> postService.updatePost(OTHER_ID, dto))
+        assertThatThrownBy(() -> postService.updatePost(OTHER_ID, dto, POST_ID))
                 .isInstanceOf(PostAccessDeniedException.class)
                 .hasMessage("본인 게시글만 수정할 수 있습니다.");
 
@@ -83,7 +84,7 @@ class PostServiceAuthorizationTest {
         Post post = postWrittenBy(AUTHOR_ID);
         when(postRepository.findById(POST_ID)).thenReturn(Optional.of(post));
 
-        postService.updatePost(AUTHOR_ID, new PostDto(POST_ID, "바꾼 제목", "바꾼 내용"));
+        postService.updatePost(AUTHOR_ID, new PostUpdateDto("바꾼 제목", "바꾼 내용"), POST_ID);
 
         assertThat(post.getTitle()).isEqualTo("바꾼 제목");
         assertThat(post.getContent()).isEqualTo("바꾼 내용");

@@ -1,5 +1,6 @@
-package com.example.myProject.domain.post;
+package com.example.myProject.domain.post.dto;
 
+import com.example.myProject.domain.post.Post;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
