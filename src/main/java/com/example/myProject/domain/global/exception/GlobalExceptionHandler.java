@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.exception;
 
+import com.example.myProject.domain.auth.exception.InvalidRefreshTokenException;
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
 import com.example.myProject.domain.post.exception.PostNotFoundException;
@@ -34,6 +35,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateUsernameException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateUsernameException(DuplicateUsernameException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)  // 409 상태 코드
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRefreshTokenException(InvalidRefreshTokenException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)  // 401 상태 코드
                 .body(new ErrorResponse(e.getMessage()));
     }
 

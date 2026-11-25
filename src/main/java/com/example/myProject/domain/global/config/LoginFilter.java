@@ -1,9 +1,12 @@
 package com.example.myProject.domain.global.config;
 
+import com.example.myProject.domain.auth.RefreshEntity;
+import com.example.myProject.domain.auth.RefreshRepository;
 import com.example.myProject.domain.member.Member;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
@@ -19,6 +22,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import java.io.IOException;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,15 +34,18 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     private final Validator validator;
     private final JWTUtil jwtUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final RefreshRepository refreshRepository;
 
     private static final String LOGIN_FAIL_BODY = """
-        {"status":401, "message":"아이디 및 비밀번호를 다시 확인해주세요."}
-        """;
+            {"status":401, "message":"아이디 및 비밀번호를 다시 확인해주세요."}
+            """;
 
-    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil, Validator validator) {
+    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil, Validator validator, RefreshRepository refreshRepository) {
         super(authenticationManager);
         this.jwtUtil = jwtUtil;
         this.validator = validator;
+        this.refreshRepository = refreshRepository;
+
         setFilterProcessesUrl("/api/auth/login");
     }
 
@@ -78,19 +86,36 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         }
     }
 
-    // 로그인 성공 시 JWT 토큰 발급 (세션 대신 Authorization 헤더로 응답)
-    // 메서드가 종료되면 톰캣으로 거슬러 올라와 response에 담긴 상태 줄, 헤더, 본문을 HTTP 응답 형식으로 만들어 소켓으로 전송.
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
         Member member = (Member) authResult.getPrincipal(); // Authentication의 principal 필드 값을 반환하는 메서드
         String role = authResult.getAuthorities().iterator().next().getAuthority();
 
-        String token = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, 60 * 60 * 1000L); // 1시간 유효 토큰 생성
-        response.addHeader("Authorization", "Bearer " + token); // JWT를 Authorization 헤더에 추가
+        String jwtToken = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, JwtConstants.ACCESS_EXPIRED_MS);
+        String refreshToken = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, JwtConstants.REFRESH_EXPIRED_MS);
+
+        addRefresh(member.getName(), member.getUsername(), refreshToken);
+
+        // 메서드가 종료되면 톰캣으로 거슬러 올라와 response에 담긴 상태 줄, 헤더, 본문을 HTTP 응답 형식으로 만들어 소켓으로 전송.
+        response.addHeader("Authorization", "Bearer " + jwtToken);
+        response.addCookie(createCookie("refresh", refreshToken));
         response.setStatus(HttpServletResponse.SC_OK);
     }
 
-    // 로그인 실패 시 401 응답 반환
+    protected void addRefresh(String name, String username, String refresh) {
+        Date expiredAt = new Date(
+                System.currentTimeMillis()
+                        + JwtConstants.REFRESH_EXPIRED_MS);
+
+        RefreshEntity refreshEntity = new RefreshEntity();
+        refreshEntity.setName(name);
+        refreshEntity.setUsername(username);
+        refreshEntity.setRefresh(refresh);
+        refreshEntity.setExpiration(expiredAt);
+
+        refreshRepository.save(refreshEntity);
+    }
+
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 Unauthorized 응답
@@ -99,5 +124,15 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
 
 
         response.getWriter().write(LOGIN_FAIL_BODY);
+    }
+
+    Cookie createCookie(String key, String value) {
+        Cookie cookie = new Cookie(key, value);
+
+        cookie.setMaxAge(
+                (int) (JwtConstants.REFRESH_EXPIRED_MS / 1000));
+        cookie.setHttpOnly(true);   // JS가 쿠키를 읽어들이지 못하도록 설정
+
+        return cookie;
     }
 }

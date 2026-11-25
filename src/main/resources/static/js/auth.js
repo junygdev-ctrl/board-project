@@ -40,19 +40,49 @@ function getCurrentUser() {
     }
 }
 
-async function authFetch(url, options = {}) {
-    const token = getToken();
-    const headers = Object.assign({}, options.headers);
+// 동시에 여러 요청이 401을 받아도 reissue는 한 번만 보내도록, 진행 중인 요청을 공유하는 변수
+// (Rotation으로 기존 refresh가 삭제되므로, 두 번째 reissue는 반드시 실패함)
+let reissuePromise = null;
 
-    if (token) {
-        headers['Authorization'] = 'Bearer ' + token;
+// refresh 쿠키(브라우저가 자동 전송)로 새 Access 토큰을 받아 localStorage에 저장하고, 성공 여부를 반환
+function reissueToken() {
+    if (!reissuePromise) {
+        reissuePromise = fetch('/api/auth/reissue', { method: 'POST' })
+            .then(res => {
+                if (!res.ok) return false;
+                const header = res.headers.get('Authorization'); // "Bearer xxx"
+                if (!header) return false;
+                setToken(header.replace('Bearer ', ''));
+                return true;
+            })
+            .catch(() => false)
+            .finally(() => { reissuePromise = null; });
     }
+    return reissuePromise;
+}
 
-    const res = await fetch(url, Object.assign({}, options, { headers }));
+async function authFetch(url, options = {}) {
+    const send = () => {
+        const token = getToken();
+        const headers = Object.assign({}, options.headers);
+
+        if (token) {
+            headers['Authorization'] = 'Bearer ' + token;
+        }
+
+        return fetch(url, Object.assign({}, options, { headers }));
+    };
+
+    let res = await send();
+
+    // 401: Access 토큰 만료 → reissue 성공 시 원래 요청을 한 번만 재시도
+    if (res.status === 401 && await reissueToken()) {
+        res = await send();
+    }
 
     // JWTFilter는 Authorization 헤더가 아예 없으면 그냥 통과시키고,
     // 이후 인가 단계에서 403으로 막힘. 헤더는 있지만 유효하지 않은 토큰일 때만 401을 명시적으로 반환.
-    // 두 경우 모두 "인증 필요" 상태이므로 동일하게 처리한다.
+    // 재발급 실패 또는 재시도 후에도 401/403이면 "인증 필요" 상태이므로 로그인 페이지로 이동한다.
     if (res.status === 401 || res.status === 403) {
         clearToken();
         window.location.href = '/login';
