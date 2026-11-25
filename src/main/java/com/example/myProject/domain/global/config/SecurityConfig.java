@@ -1,5 +1,6 @@
 package com.example.myProject.domain.global.config;
 
+import com.example.myProject.domain.auth.RefreshRepository;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -27,6 +28,7 @@ public class SecurityConfig {
 
     private final Validator validator;
 
+    private final RefreshRepository refreshRepository;
 
     // 비밀번호 암호화를 위한 BCryptPasswordEncoder 빈 등록
     // - 회원가입 시 비밀번호를 안전하게 암호화하여 저장
@@ -54,7 +56,8 @@ public class SecurityConfig {
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/css/**", "/js/**", "/favicon.ico", "/h2-console/**", "/error").permitAll()
+                        .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/api/auth/reissue").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/favicon.ico", "/h2-console/**", "/error").permitAll()
                         .requestMatchers("/board/list", "/board/write", "/board/updateForm", "/board/view").permitAll()
 
                         .requestMatchers("/admin").hasAuthority("ADMIN")
@@ -65,7 +68,7 @@ public class SecurityConfig {
 
                 // Spring Security 내장 UsernamePasswordAuthenticationFilter 자리를
                 // JSON 로그인을 처리하는 LoginFilter로 교체 (JWT 발급까지 담당)
-                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil, validator), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil, validator, refreshRepository), UsernamePasswordAuthenticationFilter.class)
 
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
