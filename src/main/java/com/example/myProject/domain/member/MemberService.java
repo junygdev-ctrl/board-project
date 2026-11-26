@@ -37,22 +37,4 @@ public class MemberService {
             throw new DuplicateUsernameException("이미 사용 중인 아이디입니다.");
         }
     }
-
-    @Transactional
-    public Member findById(Long id) {
-        return memberRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보가 없습니다."));
-    }
-
-    @Transactional(readOnly = true)
-    public Member login(String userId, String password) {
-        Member member = memberRepository.findByUsername(userId)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보가 없습니다."));
-
-        if (!passwordEncoder.matches(password, member.getPassword())) {
-            throw new IllegalArgumentException("일치하는 회원 정보가 없습니다.");
-        }
-
-        return member;
-    }
 }
