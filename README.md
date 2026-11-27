@@ -2,7 +2,9 @@
 
 JWT 인증 기반의 게시판 REST API 서버. 회원가입·로그인 후 게시글 작성, 조회, 검색, 수정, 삭제 가능. Thymeleaf 화면이 같은 API를 호출.
 
-## 만든 이유
+<!-- TODO: 스크린샷 -->
+
+### 만든 이유
 
 Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단한 CRUD 기능을 구현하기 좋은 **게시판 프로젝트**를 진행하기로 결정.
 
@@ -13,6 +15,27 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 3. JSON 기반 REST API와 JWT 인증으로 전환
 4. 테스트를 먼저 작성하고 기능을 구현하는 방식으로 회원가입 API 재정비
 
+## 주요 기능
+
+- [x] 회원가입 (비밀번호 BCrypt 암호화, 입력값 검증, 아이디 중복 검사)
+- [x] 회원가입 동시 요청 시 아이디 중복 방지
+- [x] 로그인 (Access 토큰 1시간 + Refresh 토큰 7일, Refresh는 HttpOnly 쿠키로 발급)
+- [x] Refresh 토큰 재발급 (Rotation, 사용한 토큰 재사용 차단)
+- [x] 401 응답 시 토큰 재발급 후 요청 재시도 (동시 요청이어도 재발급은 1회)
+- [x] 게시글 CRUD (수정·삭제는 작성자 본인만 가능)
+- [x] 게시글 목록 페이징 (10개씩, 최신순), 제목·작성자 이름 검색
+- [x] 내 게시글 목록
+- [x] JWT 시크릿과 DB 비밀번호를 환경변수로 분리
+- [x] 회원가입 API 테스트
+- [x] 회원가입 동시성 테스트 (같은 아이디로 10개 스레드 동시 가입)
+- [x] 로그인 API 테스트 (성공 200, 실패 401)
+- [x] JWT 필터 테스트
+- [x] 토큰 재발급 서비스 단위 테스트
+- [x] 게시글 작성 입력값 검증 테스트
+- [x] 게시글·인가 규칙 API 테스트
+- [x] 목록 조회 N+1 쿼리 개선
+- [x] 배포 환경 MySQL 전환 (`prod` 프로필)
+
 ## 기술 스택
 
 - Java 17, Spring Boot 3.4.3, Gradle
@@ -22,25 +45,6 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - MySQL 8.0.46 (배포), H2 인메모리 (로컬 개발·테스트)
 - Thymeleaf, JavaScript (fetch)
 - JUnit 5, Mockito, MockMvc
-
-## 진행 상태
-
-- [x] 회원가입 (비밀번호 BCrypt 암호화, 입력값 검증, 아이디 중복 검사)
-- [x] 로그인 (JWT 발급, 유효 시간 1시간)
-- [x] 게시글 CRUD (수정·삭제는 작성자 본인만 가능)
-- [x] 게시글 목록 페이징 (10개씩), 제목·작성자 이름 검색
-- [x] 내 게시글 목록
-- [x] JWT 시크릿과 DB 비밀번호를 환경변수로 분리
-- [x] 회원가입 API 테스트
-- [x] 로그인 API 테스트 (성공 200, 실패 401)
-- [x] 게시글·인가 규칙 API 테스트
-- [ ] 예외 응답 정리
-- [ ] 목록 최신순 정렬
-- [x] 목록 조회 N+1 쿼리 개선
-- [ ] 게시글 본문 길이 제한 확장 (현재 255자)
-- [x] 배포 환경 MySQL 전환 (`prod` 프로필)
-- [ ] API 문서 정리 (Swagger UI)
-  - springdoc 의존성은 추가됨, `SecurityConfig`에서 `/swagger-ui/**`, `/v3/api-docs/**` 경로 미허용 상태라 토큰 없이 접근 불가
 
 ## 실행 방법
 
@@ -91,7 +95,8 @@ JDK 17 필요.
 
 API 직접 호출 시 `docs/postman/board-project.postman_collection.json`을 Postman으로 가져온 뒤 `baseUrl` 변수를 `http://localhost:8080`으로 설정.
 
-## 환경별 DB 설정
+<details>
+<summary><b>환경별 DB 설정</b></summary>
 
 Spring 프로필로 환경 구분. 프로필 미지정 시 로컬(H2), `prod` 지정 시 배포(MySQL).
 
@@ -100,17 +105,18 @@ application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
 └─ application-prod.yaml  prod 프로필 활성화 시 위 값을 덮어씀 (MySQL)
 ```
 
-### 로컬 (H2)
+#### 로컬 (H2)
 
 - 프로필 지정 없이 실행 시 적용. `./gradlew test`도 같은 설정 사용.
 - JDBC URL `jdbc:h2:mem:testdb`, 사용자 `sa`.
 - 인메모리 DB라 애플리케이션 종료 시 데이터 삭제.
 
-### 배포 (MySQL)
+#### 배포 (MySQL)
 
 - `SPRING_PROFILES_ACTIVE=prod`로 실행 시 적용.
-- 테이블은 공통 설정의 `ddl-auto: update`로 애플리케이션 시작 시 자동 생성·갱신.
-- SQL 로그 출력 끔, 에러 응답에서 예외 메시지·스택 트레이스 숨김.
+- `ddl-auto: validate`라 테이블을 자동 생성하지 않고, 엔티티와 테이블 구조가 맞는지만 검사. `member`, `post`, `refresh_entity` 테이블을 미리 생성 필요.
+- SQL은 `show-sql` 없이 로거(`org.hibernate.SQL`)로만 출력해 중복 출력 방지.
+- Spring 기본 에러 응답에서 예외 메시지·스택 트레이스 숨김. `GlobalExceptionHandler`가 처리하는 예외는 지정한 메시지를 그대로 반환.
 
 필요한 환경변수
 
@@ -137,6 +143,12 @@ GRANT ALL PRIVILEGES ON <DB_NAME>.* TO 'board_user'@'%';
 java -jar build/libs/myProject-0.0.1-SNAPSHOT.jar
 ```
 
+</details>
+
+## 인증 흐름
+
+<!-- TODO: 인증 흐름 mermaid 시퀀스 다이어그램 (2단계에서 작성) -->
+
 ## ERD
 
 ```mermaid
@@ -151,9 +163,16 @@ erDiagram
     }
     POST {
         bigint id PK
-        varchar title "NOT NULL, 최대 1000자"
-        varchar content "최대 255자"
+        varchar title "NOT NULL, 최대 100자"
+        text content "NOT NULL"
         bigint member_id FK
+    }
+    REFRESH_ENTITY {
+        bigint id PK
+        varchar name
+        varchar username "MEMBER.username과 문자열로 연결 (FK 없음)"
+        varchar refresh "Refresh 토큰"
+        datetime expiration "만료 시각"
     }
 ```
 
@@ -162,7 +181,8 @@ erDiagram
 | Method | URL | 설명 | 인증 |
 |--------|-----|------|------|
 | POST | /api/auth/signup | 회원가입 | 불필요 |
-| POST | /api/auth/login | 로그인, 응답 헤더로 JWT 발급 | 불필요 |
+| POST | /api/auth/login | 로그인, Access 토큰(헤더)·Refresh 토큰(쿠키) 발급 | 불필요 |
+| POST | /api/auth/reissue | Access·Refresh 토큰 재발급 | 불필요 (`refresh` 쿠키 필요) |
 | GET | /api/posts | 게시글 목록 조회 (`page`, `keyword`) | 필요 |
 | GET | /api/posts/my | 내 게시글 목록 조회 (`page`, `keyword`) | 필요 |
 | GET | /api/posts/{id} | 게시글 단건 조회 | 필요 |
@@ -172,38 +192,36 @@ erDiagram
 
 **인증 방식**
 
-- 로그인 성공 시 토큰은 응답 본문이 아닌 응답 헤더 `Authorization: Bearer <토큰>`에 포함.
+- 로그인 성공 시 Access 토큰은 응답 본문이 아닌 응답 헤더 `Authorization: Bearer <토큰>`에 포함.
 - 인증이 필요한 API는 요청 헤더에 같은 값을 넣어 호출.
+- Refresh 토큰은 `refresh` 쿠키(HttpOnly, 유효 7일, path `/api/auth`)로 발급되어, JavaScript에서 읽을 수 없고 `/api/auth/**` 요청에만 전송.
+- `/api/auth/reissue` 호출 시 Access·Refresh 토큰을 모두 새로 발급하고, 기존 Refresh 토큰은 DB에서 삭제 (Rotation).
 - 로그인 요청은 `Content-Type: application/json`만 허용.
 
 **요청 본문**
 
-| API | 필드 |
-|-----|------|
-| 회원가입 | `name` (필수, 30자 이하), `username` (필수), `password` (필수, 8~20자, 공백 불가, 영문자·숫자·특수문자 중 2종류 이상) |
-| 로그인 | `username`, `password` |
-| 게시글 작성·수정 | `title` (필수, 1000자 이하), `content` (필수) |
+- **회원가입**: `name` (필수, 30자 이하), `username` (필수), `password` (필수, 8~20자, 공백 불가, 영문자·숫자·특수문자 중 2종류 이상)
+- **로그인**: `username`, `password`
+- **게시글 작성**: `title` (필수, 100자 이하), `content` (필수)
 
 **응답 코드**
 
-| 상황 | 코드 |
-|------|------|
-| 회원가입·게시글 작성 성공 | 201 |
-| 로그인·조회·수정·삭제 성공 | 200 |
-| 입력값 검증 실패 | 400 |
-| 로그인 실패 | 401 |
-| 형식이 잘못되었거나 만료된 토큰으로 호출 | 401 |
-| 토큰 없이 인증이 필요한 API 호출 | 401 |
-| 다른 사람의 게시글 수정·삭제 | 403 |
-| 없는 게시글 조회·수정·삭제 | 404 |
-| 이미 사용 중인 아이디로 회원가입 | 409 |
+- 201: 회원가입·게시글 작성 성공
+- 200: 로그인·토큰 재발급·조회·수정·삭제 성공
+- 400: 입력값 검증 실패
+- 401: 로그인 실패 (아이디·비밀번호 빈 값 포함)
+- 401: 형식이 잘못되었거나 만료된 토큰으로 호출
+- 401: 토큰 없이 인증이 필요한 API 호출
+- 401: Refresh 토큰이 없거나 만료·위변조되었거나 이미 사용된 토큰으로 재발급 요청
+- 403: 다른 사람의 게시글 수정·삭제
+- 404: 없는 게시글 조회·수정·삭제
+- 409: 이미 사용 중인 아이디로 회원가입
 
-400·403(게시글 접근 거부)·404·409는 `{"message": "게시글이 없습니다."}` 형식의 본문 반환. 로그인 실패(401)는 `{"status": 401, "message": "아이디 및 비밀번호를 다시 확인해주세요."}` 형식으로, `status` 필드가 추가로 포함. 토큰 없이 호출한 401은 상태 코드만 반환하고 본문은 없음.
+400·403(게시글 접근 거부)·404·409·401(재발급 실패)은 `{"message": "게시글이 없습니다."}` 형식의 본문 반환. 로그인 실패(401)는 `{"status": 401, "message": "아이디 및 비밀번호를 다시 확인해주세요."}` 형식으로, `status` 필드가 추가로 포함. 토큰 없이 호출한 401은 상태 코드만 반환하고 본문은 없음.
 
 목록 조회는 `page`가 1부터 시작, 한 페이지에 10개 반환. `keyword`는 제목과 작성자 이름에서 부분 일치 검색, 응답은 Spring Data의 `Page` 형식(`content`, `totalElements`, `totalPages` 등).
 
 ## 설계 결정과 트러블슈팅
-
 
 ### 없는 게시글 조회 시 500 반환
 
@@ -230,6 +248,7 @@ erDiagram
           .selectFrom(post)
           .leftJoin(post.member, member).fetchJoin() // 작성자까지 한 번에 로딩
           .where(titleOrMemberNameContains(keyword))
+          .orderBy(post.id.desc())
           .offset(pageable.getOffset())
           .limit(pageable.getPageSize())
           .fetch();
@@ -239,3 +258,23 @@ erDiagram
 - 참고
   - `@ManyToOne`(N:1) 대상 fetch join은 결과 행 수가 늘지 않아 `offset`/`limit` 페이징과 함께 써도 안전. 컬렉션(1:N) fetch join은 메모리 페이징 문제가 생기므로 별도 대응 필요.
   - `GET /api/posts/my`는 조회 결과의 작성자가 모두 본인 한 명이라 `member` 조회가 최대 1번에 그쳐 영향이 작으므로 이번에는 적용하지 않음.
+
+### Refresh 토큰 재사용 방지 (Rotation)
+
+- 문제: Refresh 토큰은 7일간 유효해서, 탈취되면 그 기간 동안 공격자가 계속 Access 토큰을 새로 발급받을 수 있음.
+- 원인: JWT는 서명과 만료 시각만 검사하므로, 서버는 이미 사용된 토큰인지 구분 불가.
+- 해결: 로그인 시 Refresh 토큰을 DB(`refresh_entity`)에 저장. `AuthService.reissueTokens`에서 서명·만료 검사 후 DB 존재 여부까지 확인하고, 기존 토큰을 삭제한 뒤 새 토큰을 저장.
+- 결과: 한 번 사용한 Refresh 토큰으로 다시 요청하면 401 반환. 프론트(`auth.js`)는 여러 요청이 동시에 401을 받아도 진행 중인 재발급 요청 하나를 공유해, 두 번째 재발급이 이미 삭제된 토큰으로 실패하는 문제를 방지.
+
+### 회원가입 동시 요청 시 아이디 중복
+
+- 문제: 같은 아이디로 동시에 가입 요청이 들어오면, 두 요청 모두 중복 검사를 통과해 같은 아이디가 여러 번 저장될 수 있음.
+- 원인: `findByUsername`으로 조회한 뒤 저장하는 두 단계가 원자적이지 않아, 두 요청이 조회 시점에 모두 "없음" 결과를 받음 (경쟁 조건).
+- 해결: `username` 컬럼에 `unique` 제약을 두고, `saveAndFlush`로 즉시 INSERT해 제약 위반을 서비스 안에서 감지. `DataIntegrityViolationException`을 `DuplicateUsernameException`으로 변환해 409 반환 (`MemberService.createMember`).
+- 결과: `MemberServiceConcurrencyTest`에서 10개 스레드가 같은 아이디로 동시에 가입 시 1건만 저장되고 나머지 9건은 `DuplicateUsernameException` 발생 확인.
+
+## 로드맵
+
+- [ ] 예외 응답 정리
+- [ ] API 문서 정리 (Swagger UI)
+  - springdoc 의존성은 추가됨, `SecurityConfig`에서 `/swagger-ui/**`, `/v3/api-docs/**` 경로 미허용 상태라 토큰 없이 접근 불가
