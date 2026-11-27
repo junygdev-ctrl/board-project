@@ -5,6 +5,7 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,6 +15,7 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -29,6 +31,7 @@ public class SecurityConfig {
     private final Validator validator;
 
     private final RefreshRepository refreshRepository;
+
 
     // 비밀번호 암호화를 위한 BCryptPasswordEncoder 빈 등록
     // - 회원가입 시 비밀번호를 안전하게 암호화하여 저장
@@ -62,6 +65,11 @@ public class SecurityConfig {
 
                         .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
+
+                // ExceptionTranslationFilter가 authenticationEntryPoint를 호출하면 401 반환
+                // (미인증 요청에 기본값인 403 대신 401 상태 코드를 내려 달라는 의미)
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
                 // JWT 필터 추가 (UsernamePasswordAuthenticationFilter 자리를 대체하는 LoginFilter 이전에 실행)
                 .addFilterBefore(new JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class)
