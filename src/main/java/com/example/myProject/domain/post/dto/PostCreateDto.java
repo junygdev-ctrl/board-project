@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PostCreateDto {
     @NotBlank(message = "제목은 필수입니다.")
-    @Size(max = 1000, message = "제목은 1000자 이내여야 합니다.")
+    @Size(max = 100, message = "제목은 100자 이내여야 합니다.")
     private String title;
 
 
