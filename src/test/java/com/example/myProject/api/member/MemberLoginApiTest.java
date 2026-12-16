@@ -1,5 +1,6 @@
 package com.example.myProject.api.member;
 
+import com.example.myProject.domain.auth.RefreshRepository;
 import com.example.myProject.domain.global.config.JWTUtil;
 import com.example.myProject.domain.global.config.SecurityConfig;
 import com.example.myProject.domain.member.*;
@@ -48,6 +49,9 @@ class MemberLoginApiTest {
     // DB 없이 인증 결과를 직접 정하기 위해 Mock으로 대체한다.
     @MockitoBean
     private AuthenticationManager authenticationManager;
+
+    @MockitoBean
+    private RefreshRepository refreshRepository;
 
     @MockitoBean
     private JWTUtil jwtUtil;
