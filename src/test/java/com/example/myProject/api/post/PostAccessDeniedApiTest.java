@@ -1,5 +1,6 @@
 package com.example.myProject.api.post;
 
+import com.example.myProject.domain.auth.RefreshRepository;
 import com.example.myProject.domain.global.config.JWTUtil;
 import com.example.myProject.domain.global.config.SecurityConfig;
 import com.example.myProject.domain.member.Member;
@@ -53,6 +54,9 @@ class PostAccessDeniedApiTest {
     // SecurityConfig 생성에 필요한 의존성
     @MockitoBean
     private JWTUtil jwtUtil;
+
+    @MockitoBean
+    private RefreshRepository refreshRepository;
 
     @MockitoBean
     private AuthenticationManager authenticationManager;
