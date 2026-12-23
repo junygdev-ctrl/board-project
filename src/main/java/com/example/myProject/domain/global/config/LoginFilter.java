@@ -59,6 +59,13 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         private String password;
     }
 
+    // 로그인 요청 값이 검증 규칙을 어겼을 때 던지는 예외
+    private static class InvalidLoginRequestException extends AuthenticationException {
+        InvalidLoginRequestException(String message) {
+            super(message);
+        }
+    }
+
     // 내장 필터가 호출하는 인증 시도 훅: form 파라미터 대신 JSON 바디를 파싱
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
@@ -73,8 +80,8 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
                     validator.validate(loginDto);
 
             if (!errors.isEmpty()) {
-                throw new AuthenticationServiceException(
-                        "아이디/비밀번호를 입력해 주세요");
+                throw new InvalidLoginRequestException(
+                        errors.iterator().next().getMessage());
             }
 
             UsernamePasswordAuthenticationToken authRequest =
@@ -117,7 +124,17 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     }
 
     @Override
-    protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
+    protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException {
+        // 입력값 검증 실패는 인증 실패(401)가 아닌 잘못된 요청(400)으로 응답
+        if (failed instanceof InvalidLoginRequestException) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding("UTF-8");
+            objectMapper.writeValue(response.getWriter(),
+                    Map.of("message", failed.getMessage()));
+            return;
+        }
+
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 Unauthorized 응답
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
