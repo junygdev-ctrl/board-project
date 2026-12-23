@@ -126,12 +126,12 @@ class MemberLoginApiTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("blankCredentialBodies")
-    @DisplayName("아이디 혹은 패스워드가 공백이면 401 Unauthorized를 반환한다")
-    void login_blank_credentials_return_unauthorized(String caseName, String body) throws Exception {
+    @DisplayName("아이디 혹은 패스워드가 공백이면 400 Bad Request를 반환한다")
+    void login_blank_credentials_return_badRequest(String caseName, String body) throws Exception {
         mockMvc.perform(post(LOGIN_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isBadRequest());
 
         // 검증 단계에서 걸러졌으므로 실제 인증은 시도되지 않아야 함.
         verify(authenticationManager, never()).authenticate(any());
