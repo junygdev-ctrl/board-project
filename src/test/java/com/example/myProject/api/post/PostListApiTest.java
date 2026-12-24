@@ -14,6 +14,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PostListApiTest {
 
     private static final String POST_LIST_URL = "/api/posts";
+    private static final String MY_POST_LIST_URL = "/api/posts/my";
 
     @Autowired
     private MockMvc mockMvc;
@@ -77,6 +79,43 @@ class PostListApiTest {
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.content[0].title").value("점심 메뉴"))  // 작성자 이름 일치
                 .andExpect(jsonPath("$.content[1].title").value("스프링"));    // 제목 일치
+    }
+
+    @Test
+    @DisplayName("내 게시글 목록에는 내가 쓴 글만 최신순으로 조회된다")
+    void myPosts_returnsOnlyMyPosts() throws Exception {
+        // given: 내 글 2개, 남의 글 1개
+        Member me = saveMember("홍길동", "my-me");
+        Member other = saveMember("김철수", "my-other");
+        savePost(me, "내 글1");
+        savePost(other, "남의 글");
+        savePost(me, "내 글2");
+
+        // when & then
+        mockMvc.perform(get(MY_POST_LIST_URL).with(user(me)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("내 글2"))
+                .andExpect(jsonPath("$.content[1].title").value("내 글1"));
+    }
+
+    @Test
+    @DisplayName("내 게시글을 검색하면 검색어가 일치하는 남의 글은 제외된다")
+    void myPosts_keyword_excludesOtherMembersPosts() throws Exception {
+        // given: 남의 글은 제목과 작성자 이름 모두 검색어와 일치
+        Member me = saveMember("홍길동", "my-search-me");
+        Member other = saveMember("스프링", "my-search-other");
+        savePost(me, "스프링 공부");
+        savePost(me, "저녁 메뉴");
+        savePost(other, "스프링 질문");
+
+        // when & then
+        mockMvc.perform(get(MY_POST_LIST_URL).with(user(me)).param("keyword", "스프링"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("스프링 공부"));
     }
 
     private Member saveMember(String name, String username) {
