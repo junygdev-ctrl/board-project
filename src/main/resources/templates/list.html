@@ -93,7 +93,10 @@
             idTd.textContent = post.id;
 
             const titleTd = document.createElement('td');
-            titleTd.textContent = post.title;
+            const link = document.createElement('a');
+            link.href = '/board/view?id=' + post.id;
+            link.textContent = post.title;
+            titleTd.appendChild(link);
 
             const writerTd = document.createElement('td');
             writerTd.textContent = post.writerName;
