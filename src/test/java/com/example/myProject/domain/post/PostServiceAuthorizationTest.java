@@ -5,6 +5,7 @@ import com.example.myProject.domain.member.MemberRepository;
 import com.example.myProject.domain.member.UserRole;
 import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
+import com.example.myProject.domain.post.exception.PostNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 // 커밋 707f58b 검증: 작성자가 아닌 회원이 수정/삭제하면 PostAccessDeniedException이 발생하는지
+// 삭제 대상 게시글이 없는 경우(존재 여부 검사)도 함께 검증
 // 스프링 컨텍스트·DB 없이 Mockito만 사용
 @ExtendWith(MockitoExtension.class)
 class PostServiceAuthorizationTest {
@@ -73,6 +75,18 @@ class PostServiceAuthorizationTest {
         assertThatThrownBy(() -> postService.deletePost(OTHER_ID, POST_ID))
                 .isInstanceOf(PostAccessDeniedException.class)
                 .hasMessage("본인 게시글만 삭제할 수 있습니다.");
+
+        verify(postRepository, never()).deleteById(POST_ID);
+    }
+
+    @Test
+    @DisplayName("없는 게시글을 삭제하면 PostNotFoundException이 발생하고 삭제는 호출되지 않는다")
+    void deletePost_postNotFound_throwsAndNeverDeletes() {
+        when(postRepository.findById(POST_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> postService.deletePost(AUTHOR_ID, POST_ID))
+                .isInstanceOf(PostNotFoundException.class)
+                .hasMessage("게시글이 없습니다.");
 
         verify(postRepository, never()).deleteById(POST_ID);
     }
