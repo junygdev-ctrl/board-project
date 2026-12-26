@@ -61,7 +61,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/api/auth/login", "/api/auth/signup", "/api/auth/reissue").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/favicon.ico", "/h2-console/**", "/error").permitAll()
-                        .requestMatchers("/board/list", "/board/write", "/board/updateForm", "/board/view").permitAll()
+                        .requestMatchers("/board/**").permitAll()
 
                         .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
