@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="/css/board.css" th:href="@{/css/board.css}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+          rel="stylesheet">
     <script src="/js/auth.js"></script>
 </head>
 <body>
@@ -19,60 +20,60 @@
 </header>
 
 <main class="container">
-  <div class="inner">
-    <section class="page-header">
-        <div>
-            <span class="eyebrow">Community Board</span>
-            <h1>게시글 목록</h1>
-            <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
-        </div>
-    </section>
-
-    <section class="page-card">
-        <div class="list-actions">
-            <a href="/board/write" class="btn btn-primary">글쓰기</a>
-            <a href="/board/myPosts" class="btn btn-secondary">내 게시글</a>
-        </div>
-
-        <form id="search-form" class="search-form">
-            <label for="keyword" class="sr-only">검색어</label>
-            <input type="text" id="keyword" name="keyword" placeholder="제목 또는 작성자 검색">
-            <button type="submit" class="btn-submit">검색</button>
-        </form>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                <tr>
-                    <th>번호</th>
-                    <th>제목</th>
-                    <th>작성자</th>
-                    <th>삭제</th>
-                </tr>
-                </thead>
-                <tbody id="post-list-body">
-                </tbody>
-            </table>
-        </div>
-
-        <div class="pagination">
-            <div class="detail-actions">
-                <button type="button" id="prev-page" class="btn-secondary">이전</button>
-                <button type="button" id="next-page" class="btn-secondary">다음</button>
+    <div class="inner">
+        <section class="page-header">
+            <div>
+                <span class="eyebrow">Community Board</span>
+                <h1>게시글 목록</h1>
+                <p>글을 확인하고 검색하거나 새 글을 작성할 수 있습니다.</p>
             </div>
-        </div>
-        <div class="page-info" id="page-info"></div>
-    </section>
-  </div>
+        </section>
+
+        <section class="page-card">
+            <div class="list-actions">
+                <a href="/board/write" class="btn btn-primary">글쓰기</a>
+                <a href="/board/myPosts" class="btn btn-secondary">내 게시글</a>
+            </div>
+
+            <form id="search-form" class="search-form">
+                <label for="keyword" class="sr-only">검색어</label>
+                <input type="text" id="keyword" name="keyword" placeholder="제목 또는 작성자 검색">
+                <button type="submit" class="btn-submit">검색</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>번호</th>
+                        <th>제목</th>
+                        <th>작성자</th>
+                        <th>삭제</th>
+                    </tr>
+                    </thead>
+                    <tbody id="post-list-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <div class="detail-actions">
+                    <button type="button" id="prev-page" class="btn-secondary">이전</button>
+                    <button type="button" id="next-page" class="btn-secondary">다음</button>
+                </div>
+            </div>
+            <div class="page-info" id="page-info"></div>
+        </section>
+    </div>
 </main>
 
 <script>
     let currentPage = 1;
     let currentKeyword = '';
-    let lastPageInfo = { first: true, last: true };
+    let lastPageInfo = {first: true, last: true};
 
     async function loadPosts() {
-        const params = new URLSearchParams({ page: currentPage });
+        const params = new URLSearchParams({page: currentPage});
         if (currentKeyword) params.set('keyword', currentKeyword);
 
         const res = await authFetch('/api/posts?' + params.toString());
@@ -113,7 +114,7 @@
         });
 
         document.getElementById('page-info').textContent = (data.number + 1) + ' / ' + Math.max(data.totalPages, 1);
-        lastPageInfo = { first: data.first, last: data.last };
+        lastPageInfo = {first: data.first, last: data.last};
         document.getElementById('prev-page').disabled = data.first;
         document.getElementById('next-page').disabled = data.last;
     }
@@ -121,8 +122,10 @@
     async function deletePost(id) {
         if (!confirm('해당 게시글을 삭제하시겠습니까?')) return;
 
-        const res = await authFetch('/api/posts/' + id, { method: 'DELETE' });
-        if (res.ok) {
+        const res = await authFetch('/api/posts/' + id, {method: 'DELETE'});
+        if (res.status === 403) {
+            alert('본인 게시글만 삭제할 수 있습니다.');
+        } else {
             loadPosts();
         }
     }

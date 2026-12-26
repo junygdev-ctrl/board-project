@@ -80,10 +80,9 @@ async function authFetch(url, options = {}) {
         res = await send();
     }
 
-    // JWTFilter는 Authorization 헤더가 아예 없으면 그냥 통과시키고,
-    // 이후 인가 단계에서 403으로 막힘. 헤더는 있지만 유효하지 않은 토큰일 때만 401을 명시적으로 반환.
-    // 재발급 실패 또는 재시도 후에도 401/403이면 "인증 필요" 상태이므로 로그인 페이지로 이동한다.
-    if (res.status === 401 || res.status === 403) {
+    // 401: 토큰이 없거나 유효하지 않은 "인증 필요" 상태. 재발급 실패 또는 재시도 후에도 401이면 로그인 페이지로 이동한다.
+    // 403: 로그인은 했지만 권한이 없는 상태이므로, 토큰을 유지하고 호출한 화면에서 처리한다.
+    if (res.status === 401) {
         clearToken();
         window.location.href = '/login';
     }
