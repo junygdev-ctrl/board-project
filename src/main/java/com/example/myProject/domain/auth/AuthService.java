@@ -20,6 +20,11 @@ public class AuthService {
     private final RefreshRepository refreshRepository;
 
     @Transactional
+    public void deleteRefresh(String refresh) {
+        refreshRepository.deleteByRefresh(refresh);
+    }
+
+    @Transactional
     public ReissuedTokens reissueTokens(String refresh) {
         if (refresh == null || refresh.isBlank()) {
             throw new InvalidRefreshTokenException("refresh 토큰이 없습니다.");

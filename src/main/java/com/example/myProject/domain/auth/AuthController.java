@@ -15,6 +15,20 @@ public class AuthController {
 
     private final AuthService authService;
 
+    @PostMapping("/api/auth/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        // TODO(human): 쿠키의 refresh 토큰을 DB에서 삭제하고, 브라우저의 쿠키를 만료시키기
+        String refresh = extractRefreshFromCookie(request);
+        authService.deleteRefresh(refresh);
+
+        Cookie cookie = createRefreshCookie(null);
+        cookie.setMaxAge(0);
+
+        response.addCookie(cookie);
+
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/api/auth/reissue")
     public ResponseEntity<Void> reissue(HttpServletRequest request, HttpServletResponse response) {
         String refresh = extractRefreshFromCookie(request);
