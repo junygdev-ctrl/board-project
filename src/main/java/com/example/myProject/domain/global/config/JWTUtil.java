@@ -36,8 +36,9 @@ public class JWTUtil {
      * JWT 생성 메서드
      * - id, name, username, role(권한), 만료 시간(expiredMs)을 포함한 JWT 발급
      */
-    public String createJwt(Long id, String name, String username, String role, Long expiredMs) {
+    public String createJwt(String category, Long id, String name, String username, String role, Long expiredMs) {
         return Jwts.builder()
+                .claim("category", category)
                 .claim("id", String.valueOf(id))
                 .claim("name", name)
                 .claim("username", username)

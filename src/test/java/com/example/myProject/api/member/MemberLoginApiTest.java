@@ -67,7 +67,7 @@ class MemberLoginApiTest {
         Member member = new Member("홍길동", "testuser", "testpassword", UserRole.USER);
         given(authenticationManager.authenticate(any()))
                 .willReturn(new UsernamePasswordAuthenticationToken(member, null, member.getAuthorities()));
-        given(jwtUtil.createJwt(any(), any(), any(), any(), any())).willReturn("test-token");
+        given(jwtUtil.createJwt(any(), any(), any(), any(), any(), any())).willReturn("test-token");
 
         // when & then
         mockMvc.perform(post(LOGIN_URL)

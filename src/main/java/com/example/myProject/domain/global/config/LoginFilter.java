@@ -98,8 +98,8 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         Member member = (Member) authResult.getPrincipal(); // Authentication의 principal 필드 값을 반환하는 메서드
         String role = authResult.getAuthorities().iterator().next().getAuthority();
 
-        String jwtToken = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, JwtConstants.ACCESS_EXPIRED_MS);
-        String refreshToken = jwtUtil.createJwt(member.getId(), member.getName(), member.getUsername(), role, JwtConstants.REFRESH_EXPIRED_MS);
+        String jwtToken = jwtUtil.createJwt("access", member.getId(), member.getName(), member.getUsername(), role, JwtConstants.ACCESS_EXPIRED_MS);
+        String refreshToken = jwtUtil.createJwt("refresh", member.getId(), member.getName(), member.getUsername(), role, JwtConstants.REFRESH_EXPIRED_MS);
 
         addRefresh(member.getName(), member.getUsername(), refreshToken);
 
