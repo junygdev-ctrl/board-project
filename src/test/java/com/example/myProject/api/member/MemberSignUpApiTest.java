@@ -151,6 +151,26 @@ class MemberSignUpApiTest {
         verifyNoInteractions(memberService);
     }
 
+    @ParameterizedTest(name = "[{index}] 아이디가 \"{0}\"이면 길이 제한(5~20자) 위반으로 400을 반환한다")
+    @ValueSource(strings = {
+            "abcd",                  // 4자
+            "abcdefghij1234567890a"  // 21자
+    })
+    @DisplayName("아이디 길이가 5~20자를 벗어나면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
+    void signUp_usernameLengthOutOfRange_returnsBadRequest(String invalidUsername) throws Exception {
+        // given
+        String body = signUpBody("홍길동", invalidUsername, "password1234!");
+
+        // when & then
+        mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("아이디는 5~20자여야 합니다."));
+
+        verifyNoInteractions(memberService);
+    }
+
     @ParameterizedTest(name = "[{index}] 비밀번호가 \"{0}\"이면 400을 반환한다")
     @NullAndEmptySource
     @ValueSource(strings = {" ", "   "})

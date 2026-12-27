@@ -22,7 +22,7 @@ public class Member implements UserDetails {
     @Column(length = 30, nullable = false)
     private String name;
 
-    @Column(unique = true, length = 50, nullable = false)
+    @Column(unique = true, length = 20, nullable = false)
     private String username;
 
     @Column(nullable = false)
