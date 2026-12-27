@@ -21,6 +21,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 회원가입 동시 요청 시 아이디 중복 방지
 - [x] 로그인 (Access 토큰 1시간 + Refresh 토큰 7일, Refresh는 HttpOnly 쿠키로 발급)
 - [x] Refresh 토큰 재발급 (Rotation, 사용한 토큰 재사용 차단)
+- [x] 로그아웃 (Refresh 토큰 DB 삭제 + 쿠키 만료)
 - [x] 401 응답 시 토큰 재발급 후 요청 재시도 (동시 요청이어도 재발급은 1회)
 - [x] 게시글 CRUD (수정·삭제는 작성자 본인만 가능)
 - [x] 게시글 목록 페이징 (10개씩, 최신순), 제목·작성자 이름 검색
@@ -30,6 +31,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 회원가입 동시성 테스트 (같은 아이디로 10개 스레드 동시 가입)
 - [x] 로그인 API 테스트 (성공 200, 실패 401)
 - [x] JWT 필터 테스트
+- [x] 로그아웃 API 테스트 (재발급 차단, 쿠키 만료)
 - [x] 토큰 재발급 서비스 단위 테스트
 - [x] 게시글 작성 입력값 검증 테스트
 - [x] 게시글·인가 규칙 API 테스트
@@ -117,6 +119,7 @@ application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
 
 - `SPRING_PROFILES_ACTIVE=prod`로 실행 시 적용.
 - `ddl-auto: validate`라 테이블을 자동 생성하지 않고, 엔티티와 테이블 구조가 맞는지만 검사. `member`, `post`, `refresh_entity` 테이블을 미리 생성 필요.
+- `refresh_entity.refresh` 컬럼은 `VARCHAR(512)` 필요. `validate`는 컬럼 길이를 검사하지 않으므로, 255로 만든 기존 테이블은 직접 변경: `ALTER TABLE refresh_entity MODIFY refresh VARCHAR(512);`
 - SQL은 `show-sql` 없이 로거(`org.hibernate.SQL`)로만 출력해 중복 출력 방지.
 - Spring 기본 에러 응답에서 예외 메시지·스택 트레이스 숨김. `GlobalExceptionHandler`가 처리하는 예외는 지정한 메시지를 그대로 반환.
 
@@ -185,6 +188,7 @@ erDiagram
 | POST | /api/auth/signup | 회원가입 | 불필요 |
 | POST | /api/auth/login | 로그인, Access 토큰(헤더)·Refresh 토큰(쿠키) 발급 | 불필요 |
 | POST | /api/auth/reissue | Access·Refresh 토큰 재발급 | 불필요 (`refresh` 쿠키 필요) |
+| POST | /api/auth/logout | 로그아웃, Refresh 토큰 삭제·쿠키 만료 | 불필요 |
 | GET | /api/posts | 게시글 목록 조회 (`page`, `keyword`) | 필요 |
 | GET | /api/posts/my | 내 게시글 목록 조회 (`page`, `keyword`) | 필요 |
 | GET | /api/posts/{id} | 게시글 단건 조회 | 필요 |
@@ -198,6 +202,7 @@ erDiagram
 - 인증이 필요한 API는 요청 헤더에 같은 값을 넣어 호출.
 - Refresh 토큰은 `refresh` 쿠키(HttpOnly, 유효 7일, path `/api/auth`)로 발급되어, JavaScript에서 읽을 수 없고 `/api/auth/**` 요청에만 전송.
 - `/api/auth/reissue` 호출 시 Access·Refresh 토큰을 모두 새로 발급하고, 기존 Refresh 토큰은 DB에서 삭제 (Rotation).
+- 인증이 필요한 API에는 Access 토큰만 사용 가능. Refresh 토큰을 넣으면 401 반환.
 - 로그인 요청은 `Content-Type: application/json`만 허용.
 
 **요청 본문**
@@ -209,7 +214,7 @@ erDiagram
 **응답 코드**
 
 - 201: 회원가입·게시글 작성 성공
-- 200: 로그인·토큰 재발급·조회·수정·삭제 성공
+- 200: 로그인·로그아웃·토큰 재발급·조회·수정·삭제 성공
 - 400: 입력값 검증 실패 (로그인 아이디·비밀번호 빈 값 포함)
 - 401: 로그인 실패
 - 401: 형식이 잘못되었거나 만료된 토큰으로 호출
@@ -281,6 +286,29 @@ erDiagram
 - 원인: `LoginFilter`가 입력값 검증 실패를 `AuthenticationServiceException`으로 던져, 인증 실패와 같은 방식으로 처리.
 - 해결: 전용 예외 `InvalidLoginRequestException`을 만들고, `unsuccessfulAuthentication`에서 이 예외만 400으로 응답.
 - 결과: 검증 실패는 400과 안내 메시지, 아이디·비밀번호 불일치는 401 반환.
+
+### Refresh 토큰으로 API 인증이 통과
+
+- 문제: Refresh 토큰을 `Authorization` 헤더에 넣어도 인증 성공. 1시간짜리 Access 토큰 대신 7일짜리 토큰으로 API 호출 가능.
+- 원인: 두 토큰은 만료 시간만 다르고 담긴 정보가 같아, `JWTFilter`가 용도를 구분하지 못함.
+- 해결: 토큰 생성 시 `category` claim(`access`/`refresh`)을 추가하고, `JWTFilter`는 `access`만 통과.
+- 결과: Refresh 토큰으로 호출하면 401 반환 (`RefreshTokenAsAccessTest`).
+- 참고: 토큰이 `refresh` 컬럼의 기본 길이 255를 넘을 수 있어 `@Column(length = 512)`로 확장.
+
+### 로그아웃해도 Refresh 토큰이 남음
+
+- 문제: 로그아웃 후에도 `refresh` 쿠키가 브라우저에 남고, DB의 토큰도 그대로라 재발급 가능한 상태.
+- 원인: 로그아웃이 프론트의 Access 토큰만 삭제. `HttpOnly` 쿠키는 JavaScript로 삭제 불가.
+- 해결: `POST /api/auth/logout` 추가. DB에서 토큰을 삭제하고, 발급 때와 같은 이름·경로의 쿠키를 `Max-Age=0`으로 응답.
+- 결과: 로그아웃한 토큰으로 재발급 요청 시 401 반환 (`LogoutApiTest`).
+- 참고: 이미 발급된 Access 토큰은 서버에 저장하지 않으므로 만료 전까지 유효.
+
+### 타인의 게시글 삭제 시 로그인 화면으로 이동
+
+- 문제: 다른 사람의 게시글을 삭제하려 하면 로그아웃되며 `/login`으로 이동.
+- 원인: `auth.js`의 `authFetch()`가 401(인증 필요)과 403(권한 없음)을 똑같이 처리.
+- 해결: 401만 토큰 삭제 후 로그인 화면으로 이동하고, 403은 호출한 화면에서 안내 문구 표시.
+- 결과: 로그인 상태를 유지한 채 권한이 없다는 안내 표시.
 
 ## 로드맵
 
