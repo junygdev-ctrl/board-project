@@ -58,6 +58,11 @@ public class JWTFilter extends OncePerRequestFilter {
 
         }
 
+        if (!"access".equals(claims.get("category", String.class))) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "유효하지 않은 JWT 토큰입니다.");
+            return;
+        }
+
         // JWT에서 사용자 정보 추출
         Long id = Long.valueOf(claims.get("id", String.class));
         String name = claims.get("name", String.class);

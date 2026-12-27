@@ -105,6 +105,7 @@ class JWTFilterTest {
     @DisplayName("정상 토큰이면 claims로 Member 인증 객체를 만들어 SecurityContext에 저장한다")
     void validToken_setsMemberAuthentication() throws Exception {
         given(jwtUtil.getClaims(TOKEN)).willReturn(claims);
+        given(claims.get("category", String.class)).willReturn("access");
         given(claims.get("id", String.class)).willReturn("1");
         given(claims.get("name", String.class)).willReturn("테스터");
         given(claims.get("username", String.class)).willReturn("tester");

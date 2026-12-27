@@ -46,8 +46,8 @@ public class AuthService {
         String username = claims.get("username", String.class);
         String role = claims.get("role", String.class);
 
-        String newAccess = jwtUtil.createJwt(id, name, username, role, JwtConstants.ACCESS_EXPIRED_MS);
-        String newRefresh = jwtUtil.createJwt(id, name, username, role, JwtConstants.REFRESH_EXPIRED_MS);
+        String newAccess = jwtUtil.createJwt("access", id, name, username, role, JwtConstants.ACCESS_EXPIRED_MS);
+        String newRefresh = jwtUtil.createJwt("refresh", id, name, username, role, JwtConstants.REFRESH_EXPIRED_MS);
 
         // Rotation: 기존 refresh 폐기 후 새 refresh 저장 (옛 토큰 재사용 차단)
         refreshRepository.deleteByRefresh(refresh);

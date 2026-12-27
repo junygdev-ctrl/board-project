@@ -34,7 +34,7 @@ class AuthServiceTest {
     }
 
     private String createRefresh(long expiredMs) {
-        return jwtUtil.createJwt(1L, "홍길동", "hong123", "USER", expiredMs);
+        return jwtUtil.createJwt("refresh", 1L, "홍길동", "hong123", "USER", expiredMs);
     }
 
     @Test
