@@ -159,7 +159,7 @@ erDiagram
     MEMBER {
         bigint id PK
         varchar name "NOT NULL"
-        varchar username "로그인 아이디"
+        varchar username UK "로그인 아이디"
         varchar password "BCrypt 해시"
         enum role "USER, ADMIN"
     }
@@ -202,7 +202,7 @@ erDiagram
 
 **요청 본문**
 
-- **회원가입**: `name` (필수, 30자 이하), `username` (필수), `password` (필수, 8~20자, 공백 불가, 영문자·숫자·특수문자 중 2종류 이상)
+- **회원가입**: `name` (필수, 30자 이하), `username` (필수, 5~20자), `password` (필수, 8~20자, 공백 불가, 영문자·숫자·특수문자 중 2종류 이상)
 - **로그인**: `username`, `password`
 - **게시글 작성**: `title` (필수, 100자 이하), `content` (필수)
 
