@@ -1,9 +1,6 @@
 package com.example.myProject.domain.auth;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +16,9 @@ public class RefreshEntity {
 
     private String name;
     private String username;
+
+    @Column(length = 512)
     private String refresh;
+
     private Date expiration;
 }
