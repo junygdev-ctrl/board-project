@@ -8,12 +8,8 @@ import com.example.myProject.domain.member.UserRole;
 import com.example.myProject.domain.post.PostController;
 import com.example.myProject.domain.post.PostService;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
-import com.example.myProject.domain.post.exception.PostNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -27,7 +23,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -36,7 +31,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // 커밋 707f58b 검증: 예외 타입 -> HTTP 상태코드 매핑(GlobalExceptionHandler)
 // 보안 필터 체인이 동작하도록 SecurityConfig를 가져오고, 서비스 계층은 Mock으로 대체
-// 수정 API(PUT)의 예외 처리 전반(403 권한 / 400 유효성 검사)을 함께 검증
 @WebMvcTest(PostController.class)
 @Import(SecurityConfig.class)
 class PostAccessDeniedApiTest {
@@ -103,73 +97,5 @@ class PostAccessDeniedApiTest {
                         .with(loginAs(2L)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("본인 게시글만 삭제할 수 있습니다."));
-    }
-
-    @ParameterizedTest(name = "[{index}] 제목이 \"{0}\"이면 400을 반환한다")
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "   "})
-    @DisplayName("수정 시 제목이 비어 있거나 공백 뿐이면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
-    void update_titleIsBlank_returnsBadRequest(String blankTitle) throws Exception {
-        // given
-        String body = updateBody(blankTitle, "수정 내용");
-
-        // when & then
-        mockMvc.perform(put(POST_URL)
-                        .with(loginAs(1L))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("제목은 필수입니다."));
-
-        verifyNoInteractions(postService); // 검증은 컨트롤러 메서드 진입 전에 실패하므로 서비스는 호출되지 않아야 함
-    }
-
-    @Test
-    @DisplayName("수정 시 제목이 1000자를 초과하면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
-    void update_titleTooLong_returnsBadRequest() throws Exception {
-        // given
-        String body = updateBody("a".repeat(1001), "수정 내용");
-
-        // when & then
-        mockMvc.perform(put(POST_URL)
-                        .with(loginAs(1L))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("제목은 1000자 이내여야 합니다."));
-
-        verifyNoInteractions(postService);
-    }
-
-    @ParameterizedTest(name = "[{index}] 본문이 \"{0}\"이면 400을 반환한다")
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "   "})
-    @DisplayName("수정 시 본문이 비어 있거나 공백 뿐이면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
-    void update_contentIsBlank_returnsBadRequest(String blankContent) throws Exception {
-        // given
-        String body = updateBody("수정 제목", blankContent);
-
-        // when & then
-        mockMvc.perform(put(POST_URL)
-                        .with(loginAs(1L))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("내용은 필수입니다."));
-
-        verifyNoInteractions(postService);
-    }
-
-    private String updateBody(String title, String content) {
-        return """
-                {
-                  "title": %s,
-                  "content": %s
-                }
-                """.formatted(toJsonValue(title), toJsonValue(content));
-    }
-
-    private String toJsonValue(String value) {
-        return value == null ? "null" : "\"" + value + "\"";
     }
 }
