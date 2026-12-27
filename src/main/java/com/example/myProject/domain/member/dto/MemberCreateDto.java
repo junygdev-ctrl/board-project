@@ -16,6 +16,7 @@ public class MemberCreateDto {
     private String name;
 
     @NotBlank(message = "아이디를 설정해주세요.")
+    @Size(min = 5, max = 20, message = "아이디는 5~20자여야 합니다.")
     private String username;
 
     // 8~20자, 공백 불가, 영문자/숫자/특수문자 중 2종류 이상
