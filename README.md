@@ -226,7 +226,7 @@ erDiagram
 
 400·403(게시글 접근 거부)·404·409·401(재발급 실패)은 `{"message": "게시글이 없습니다."}` 형식의 본문 반환. 로그인 실패(401)는 `{"status": 401, "message": "아이디 및 비밀번호를 다시 확인해주세요."}` 형식으로, `status` 필드가 추가로 포함. 토큰 없이 호출한 401은 상태 코드만 반환하고 본문은 없음. 로그인 입력값 검증 실패(400)는 `{"message": "아이디를 입력해주세요."}`처럼 어긴 규칙의 안내 메시지를 반환.
 
-목록 조회는 `page`가 1부터 시작, 한 페이지에 10개 반환. `keyword`는 제목과 작성자 이름에서 부분 일치 검색, 응답은 Spring Data의 `Page` 형식(`content`, `totalElements`, `totalPages` 등).
+목록 조회는 `page`가 1부터 시작(1보다 작으면 1로 처리), 한 페이지에 10개 반환. `keyword`는 제목과 작성자 이름에서 부분 일치 검색, 응답은 Spring Data의 `Page` 형식(`content`, `totalElements`, `totalPages` 등).
 
 ## 설계 결정과 트러블슈팅
 
@@ -312,6 +312,6 @@ erDiagram
 
 ## 로드맵
 
-- [ ] 예외 응답 정리
+- [x] 예외 응답 정리
 - [ ] API 문서 정리 (Swagger UI)
   - springdoc 의존성은 추가됨, `SecurityConfig`에서 `/swagger-ui/**`, `/v3/api-docs/**` 경로 미허용 상태라 토큰 없이 접근 불가
