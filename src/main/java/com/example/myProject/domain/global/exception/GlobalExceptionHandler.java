@@ -14,12 +14,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice  // ← 모든 Controller에 적용
 public class GlobalExceptionHandler {
-    @ExceptionHandler(IllegalArgumentException.class)  // <- 어떤 예외를 처리할지 지정
-    // .class: 하단부 참조
-    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)  // 500 상태 코드
-                .body(new ErrorResponse(e.getMessage()));  // 응답 본문에 ErrorResponse 객체 저장
-    }
 
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException e) {
