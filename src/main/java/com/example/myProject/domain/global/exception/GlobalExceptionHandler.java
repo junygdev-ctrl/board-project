@@ -2,6 +2,7 @@ package com.example.myProject.domain.global.exception;
 
 import com.example.myProject.domain.auth.exception.InvalidRefreshTokenException;
 import com.example.myProject.domain.member.exception.DuplicateUsernameException;
+import com.example.myProject.domain.member.exception.MemberNotFoundException;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
 import com.example.myProject.domain.post.exception.PostNotFoundException;
 import lombok.Getter;
@@ -22,6 +23,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404 상태 코드
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(MemberNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMemberNotFoundException(MemberNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404 상태 코드
                 .body(new ErrorResponse(e.getMessage()));
     }

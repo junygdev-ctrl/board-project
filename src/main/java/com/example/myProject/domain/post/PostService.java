@@ -1,5 +1,6 @@
 package com.example.myProject.domain.post;
 
+import com.example.myProject.domain.member.exception.MemberNotFoundException;
 import com.example.myProject.domain.post.dto.PostCreateDto;
 import com.example.myProject.domain.post.dto.PostUpdateDto;
 import com.example.myProject.domain.post.exception.PostAccessDeniedException;
@@ -38,7 +39,7 @@ public class PostService {
     @Transactional
     public void createPost(Long userId, PostCreateDto postCreateDto) {
         Member member = memberRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new MemberNotFoundException("회원 정보를 찾을 수 없습니다."));
 
         Post post = new Post(member, postCreateDto.getTitle(), postCreateDto.getContent());
         postRepository.save(post);
