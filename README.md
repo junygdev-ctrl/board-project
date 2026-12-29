@@ -152,7 +152,80 @@ java -jar build/libs/myProject-0.0.1-SNAPSHOT.jar
 
 ## 인증 흐름
 
-<!-- TODO: 인증 흐름 mermaid 시퀀스 다이어그램 (2단계에서 작성) -->
+### 1. 로그인
+
+`LoginFilter`가 인증을 처리하고 토큰 2개를 발급.
+
+```mermaid
+sequenceDiagram
+    participant B as 브라우저
+    participant S as 서버
+    participant D as DB
+
+    B->>S: POST /api/auth/login (username, password)
+    alt 아이디 또는 비밀번호가 빈 값
+        S-->>B: 400
+    else 입력값 정상
+        S->>D: 회원 조회
+        D-->>S: 회원 정보
+        Note over S: BCrypt 비밀번호 비교
+        alt 회원이 없거나 비밀번호 불일치
+            S-->>B: 401
+        else 인증 성공
+            S->>D: Refresh 토큰 저장
+            S-->>B: 200 (Access는 헤더, Refresh는 HttpOnly 쿠키)
+            Note over B: Access 토큰을 localStorage에 저장
+        end
+    end
+```
+
+### 2. API 호출과 토큰 재발급
+
+`JWTFilter`는 서명·만료·토큰 종류만 확인하고 회원 DB는 조회하지 않음. 401을 받으면 `auth.js`가 재발급 후 원래 요청을 1회 재시도.
+
+```mermaid
+sequenceDiagram
+    participant B as 브라우저 (auth.js)
+    participant S as 서버
+    participant D as DB
+
+    B->>S: API 요청 (Authorization 헤더에 Access 토큰)
+    Note over S: JWTFilter - 서명, 만료, category=access 확인
+    alt 토큰 정상
+        S-->>B: API 응답
+    else 토큰이 없거나 만료 또는 위변조
+        S-->>B: 401
+        B->>S: POST /api/auth/reissue (refresh 쿠키)
+        Note over S: 서명, 만료 확인
+        S->>D: Refresh 토큰 존재 확인
+        D-->>S: 확인 결과
+        alt 재발급 성공
+            S->>D: 기존 Refresh 삭제, 새 Refresh 저장 (Rotation)
+            S-->>B: 200 (새 Access 헤더, 새 Refresh 쿠키)
+            B->>S: 원래 요청 재시도 (새 Access 토큰)
+            S-->>B: API 응답
+        else 재발급 실패
+            S-->>B: 401
+            Note over B: Access 토큰 삭제 후 /login 이동
+        end
+    end
+```
+
+### 3. 로그아웃
+
+Refresh 토큰은 DB와 쿠키에서 모두 제거. 이미 발급된 Access 토큰은 만료 전까지 유효.
+
+```mermaid
+sequenceDiagram
+    participant B as 브라우저 (auth.js)
+    participant S as 서버
+    participant D as DB
+
+    B->>S: POST /api/auth/logout (refresh 쿠키)
+    S->>D: Refresh 토큰 삭제
+    S-->>B: 200 (refresh 쿠키 Max-Age=0)
+    Note over B: Access 토큰 삭제 후 /login 이동
+```
 
 ## ERD
 
