@@ -7,6 +7,8 @@ import com.example.myProject.domain.post.Post;
 import com.example.myProject.domain.post.PostRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -116,6 +118,36 @@ class PostListApiTest {
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].title").value("스프링 공부"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    @DisplayName("1보다 작은 페이지를 요청하면 첫 페이지가 조회된다")
+    void list_pageLessThanOne_returnsFirstPage(String page) throws Exception {
+        // given
+        Member writer = saveMember("홍길동", "page-writer");
+        savePost(writer, "첫 글");
+
+        // when & then
+        mockMvc.perform(get(POST_LIST_URL).param("page", page))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value(0))  // Page 응답의 페이지 번호는 0부터 시작
+                .andExpect(jsonPath("$.content[0].title").value("첫 글"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    @DisplayName("내 게시글 목록도 1보다 작은 페이지를 요청하면 첫 페이지가 조회된다")
+    void myPosts_pageLessThanOne_returnsFirstPage(String page) throws Exception {
+        // given
+        Member me = saveMember("홍길동", "page-me");
+        savePost(me, "내 첫 글");
+
+        // when & then
+        mockMvc.perform(get(MY_POST_LIST_URL).with(user(me)).param("page", page))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.content[0].title").value("내 첫 글"));
     }
 
     private Member saveMember(String name, String username) {
