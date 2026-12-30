@@ -118,7 +118,7 @@ application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
 #### 배포 (MySQL)
 
 - `SPRING_PROFILES_ACTIVE=prod`로 실행 시 적용.
-- `ddl-auto: validate`라 테이블을 자동 생성하지 않고, 엔티티와 테이블 구조가 맞는지만 검사. `member`, `post`, `refresh_entity` 테이블을 미리 생성 필요.
+- `ddl-auto: validate`라 테이블을 자동 생성하지 않고, 엔티티와 테이블 구조가 맞는지만 검사. `member`, `post`, `refresh_entity` 테이블을 아래 SQL로 미리 생성 필요.
 - `refresh_entity.refresh` 컬럼은 `VARCHAR(512)` 필요. `validate`는 컬럼 길이를 검사하지 않으므로, 255로 만든 기존 테이블은 직접 변경: `ALTER TABLE refresh_entity MODIFY refresh VARCHAR(512);`
 - SQL은 `show-sql` 없이 로거(`org.hibernate.SQL`)로만 출력해 중복 출력 방지.
 - Spring 기본 에러 응답에서 예외 메시지·스택 트레이스 숨김. `GlobalExceptionHandler`가 처리하는 예외는 지정한 메시지를 그대로 반환.
@@ -139,6 +139,36 @@ DB 사용자 이름은 `board_user`로 고정. MySQL에 데이터베이스와 �
 CREATE DATABASE <DB_NAME> DEFAULT CHARACTER SET utf8mb4;
 CREATE USER 'board_user'@'%' IDENTIFIED BY '<DB_PASSWORD>';
 GRANT ALL PRIVILEGES ON <DB_NAME>.* TO 'board_user'@'%';
+```
+
+이어서 테이블 생성. `post`가 `member`를 외래 키로 참조하므로 `member`를 먼저 생성.
+
+```sql
+USE <DB_NAME>;
+
+CREATE TABLE member (
+    id       BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name     VARCHAR(30)  NOT NULL,
+    username VARCHAR(20)  NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role     ENUM('ADMIN', 'USER') NOT NULL
+);
+
+CREATE TABLE post (
+    id        BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title     VARCHAR(100) NOT NULL,
+    content   TEXT         NOT NULL,
+    member_id BIGINT,
+    FOREIGN KEY (member_id) REFERENCES member (id)
+);
+
+CREATE TABLE refresh_entity (
+    id         BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name       VARCHAR(255),
+    username   VARCHAR(255),
+    refresh    VARCHAR(512),
+    expiration DATETIME(6)
+);
 ```
 
 빌드 후 실행. 배포용 jar에는 로컬 전용 설정 `application-local.yaml` 미포함.
