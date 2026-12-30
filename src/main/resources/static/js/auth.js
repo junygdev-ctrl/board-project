@@ -47,7 +47,7 @@ let reissuePromise = null;
 // refresh 쿠키(브라우저가 자동 전송)로 새 Access 토큰을 받아 localStorage에 저장하고, 성공 여부를 반환
 function reissueToken() {
     if (!reissuePromise) {
-        reissuePromise = fetch('/api/auth/reissue', { method: 'POST' })
+        reissuePromise = fetch('/api/auth/reissue', {method: 'POST'})
             .then(res => {
                 if (!res.ok) return false;
                 const header = res.headers.get('Authorization'); // "Bearer xxx"
@@ -56,7 +56,9 @@ function reissueToken() {
                 return true;
             })
             .catch(() => false)
-            .finally(() => { reissuePromise = null; });
+            .finally(() => {
+                reissuePromise = null;
+            });
     }
     return reissuePromise;
 }
@@ -70,7 +72,7 @@ async function authFetch(url, options = {}) {
             headers['Authorization'] = 'Bearer ' + token;
         }
 
-        return fetch(url, Object.assign({}, options, { headers }));
+        return fetch(url, Object.assign({}, options, {headers}));
     };
 
     let res = await send();
@@ -92,7 +94,7 @@ async function authFetch(url, options = {}) {
 
 async function logout() {
     try {
-        const res = await fetch('/api/auth/logout', { method: 'POST' });
+        const res = await fetch('/api/auth/logout', {method: 'POST'});
         if (!res.ok) {
             throw new Error(`로그아웃 실패: ${res.status}`);
         }
@@ -105,3 +107,15 @@ async function logout() {
     clearToken();
     window.location.href = '/login';
 }
+
+async function readMessage(res) {
+    const text = await res.text();
+    try {
+        return JSON.parse(text).message;
+    } catch (e) {
+        return text;
+    }
+
+}
+
+
