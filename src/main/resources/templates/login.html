@@ -672,7 +672,7 @@
                 setToken(token);
                 window.location.href = "/board/list";
             } else {
-                const text = await res.text();
+                const text = await readMessage(res);
                 showMessage(text || ('로그인 실패: ' + res.status));
             }
         } catch (err) {
@@ -703,7 +703,7 @@
                 body: JSON.stringify({name, username, password})
             });
 
-            const text = await res.text();
+            const text = await readMessage(res);
             if (res.status === 201 || res.ok) {
                 showMessage(text || '회원가입이 완료되었습니다. 로그인 탭으로 이동합니다.');
                 // 가입 성공 시 로그인 탭으로 전환
