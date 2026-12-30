@@ -24,7 +24,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final AuthenticationConfiguration authenticationConfiguration;
-    // private final JwtProvider jwtProvider; // 토큰 생성 및 검증을 담당하는 컴포넌트 (직접 구현 필요)
 
     private final JWTUtil jwtUtil;
 
