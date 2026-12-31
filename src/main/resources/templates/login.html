@@ -400,6 +400,33 @@
             font-weight: 600;
         }
 
+        /* ===== 양옆 여백 장식 ===== */
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: max(0px, calc((100% - 1020px) / 2));
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                radial-gradient(rgba(255, 90, 44, .2) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 50% 35%, rgba(255, 90, 44, .09), transparent 60%);
+            background-size: 22px 22px, 100% 100%;
+        }
+
+        body::before {
+            left: 0;
+            -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+            mask-image: linear-gradient(to right, #000 40%, transparent);
+        }
+
+        body::after {
+            right: 0;
+            -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+            mask-image: linear-gradient(to left, #000 40%, transparent);
+        }
+
         /* ===== 반응형 ===== */
         @media (max-width: 960px) {
             .hero-visual { transform: scale(.8); transform-origin: top right; }
@@ -555,13 +582,14 @@
                             </div>
                             <button type="submit" class="btn-submit">회원가입</button>
                         </form>
+
+                        <div class="info-text">
+                            <p>이미 계정이 있으신가요?
+                                <button type="button" onclick="switchTab(event,'login')">로그인 하기</button>
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="info-text">
-                        <p>이미 계정이 있으신가요?
-                            <button type="button" onclick="switchTab(event,'login')">로그인 하기</button>
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -630,10 +658,7 @@
         const panel = document.getElementById(tabName);
         if (panel) panel.classList.add('active');
 
-        let btn = e.currentTarget || e.target;
-
-
-        if (btn && btn.closest) btn = btn.closest('.tab-btn') || btn;
+        const btn = document.getElementById(tabName + '-tab');
         if (btn) {
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
