@@ -260,6 +260,35 @@ td a:hover { color: var(--orange); }
 
 footer.detail-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 28px; }
 
+/* ===== 양옆 여백 장식 ===== */
+body::before, body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: max(0px, calc((100% - 1020px) / 2)); /* 본문 바깥 여백만 차지, 좁은 화면에서는 0 */
+    z-index: -1;
+    pointer-events: none;
+    /* 앞은 점 격자, 뒤는 주황빛 번짐 */
+    background-image:
+        radial-gradient(rgba(255, 90, 44, .2) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 50% 35%, rgba(255, 90, 44, .09), transparent 60%);
+    background-size: 22px 22px, 100% 100%;
+}
+
+/* 본문 쪽으로 갈수록 흐려지는 효과 */
+body::before {
+    left: 0;
+    -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+    mask-image: linear-gradient(to right, #000 40%, transparent);
+}
+
+body::after {
+    right: 0;
+    -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+    mask-image: linear-gradient(to left, #000 40%, transparent);
+}
+
 /* ===== 반응형 ===== */
 @media (max-width: 720px) {
     main.container { padding: 32px 0 64px; }

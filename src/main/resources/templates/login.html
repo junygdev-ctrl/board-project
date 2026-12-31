@@ -400,6 +400,33 @@
             font-weight: 600;
         }
 
+        /* ===== 양옆 여백 장식 ===== */
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: max(0px, calc((100% - 1020px) / 2));
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                radial-gradient(rgba(255, 90, 44, .2) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 50% 35%, rgba(255, 90, 44, .09), transparent 60%);
+            background-size: 22px 22px, 100% 100%;
+        }
+
+        body::before {
+            left: 0;
+            -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+            mask-image: linear-gradient(to right, #000 40%, transparent);
+        }
+
+        body::after {
+            right: 0;
+            -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+            mask-image: linear-gradient(to left, #000 40%, transparent);
+        }
+
         /* ===== 반응형 ===== */
         @media (max-width: 960px) {
             .hero-visual { transform: scale(.8); transform-origin: top right; }
