@@ -57,7 +57,8 @@ class LogoutApiTest {
         mockMvc.perform(post("/api/auth/logout").cookie(refresh))
                 .andExpect(status().isOk())
                 .andExpect(cookie().maxAge("refresh", 0))
-                .andExpect(cookie().path("refresh", "/api/auth"));  // 발급 때와 같은 경로여야 덮어쓰기 가능
+                .andExpect(cookie().path("refresh", "/api/auth"))   // 발급 때와 같은 경로여야 덮어쓰기 가능
+                .andExpect(cookie().secure("refresh", false));    // 설정이 없으면 HTTP에서도 동작
     }
 
     @Test

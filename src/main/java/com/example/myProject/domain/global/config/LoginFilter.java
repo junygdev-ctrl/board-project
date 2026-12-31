@@ -35,16 +35,18 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
     private final JWTUtil jwtUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RefreshRepository refreshRepository;
+    private final boolean cookieSecure;
 
     private static final String LOGIN_FAIL_BODY = """
             {"status":401, "message":"아이디 및 비밀번호를 다시 확인해주세요."}
             """;
 
-    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil, Validator validator, RefreshRepository refreshRepository) {
+    public LoginFilter(AuthenticationManager authenticationManager, JWTUtil jwtUtil, Validator validator, RefreshRepository refreshRepository, boolean cookieSecure) {
         super(authenticationManager);
         this.jwtUtil = jwtUtil;
         this.validator = validator;
         this.refreshRepository = refreshRepository;
+        this.cookieSecure = cookieSecure;
 
         setFilterProcessesUrl("/api/auth/login");
     }
@@ -149,6 +151,7 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
         cookie.setMaxAge(
                 (int) (JwtConstants.REFRESH_EXPIRED_MS / 1000));
         cookie.setHttpOnly(true);   // JS가 쿠키를 읽어들이지 못하도록 설정
+        cookie.setSecure(cookieSecure); // HTTPS 요청에만 쿠키를 전송
 
         return cookie;
     }

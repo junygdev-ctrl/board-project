@@ -5,6 +5,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
 
     @PostMapping("/api/auth/logout")
     public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
@@ -57,6 +61,7 @@ public class AuthController {
         cookie.setMaxAge((int) (JwtConstants.REFRESH_EXPIRED_MS / 1000));
         cookie.setHttpOnly(true);   // JS가 쿠키를 읽어들이지 못하도록 설정
         cookie.setPath("/api/auth");
+        cookie.setSecure(cookieSecure); // HTTPS 요청에만 쿠키를 전송
         return cookie;
     }
 }
