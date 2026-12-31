@@ -3,6 +3,7 @@ package com.example.myProject.domain.global.config;
 import com.example.myProject.domain.auth.RefreshRepository;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,8 @@ public class SecurityConfig {
 
     private final RefreshRepository refreshRepository;
 
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
 
     // 비밀번호 암호화를 위한 BCryptPasswordEncoder 빈 등록
     // - 회원가입 시 비밀번호를 안전하게 암호화하여 저장
@@ -75,7 +78,7 @@ public class SecurityConfig {
 
                 // Spring Security 내장 UsernamePasswordAuthenticationFilter 자리를
                 // JSON 로그인을 처리하는 LoginFilter로 교체 (JWT 발급까지 담당)
-                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil, validator, refreshRepository), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAt(new LoginFilter(authenticationManager, jwtUtil, validator, refreshRepository, cookieSecure), UsernamePasswordAuthenticationFilter.class)
 
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
