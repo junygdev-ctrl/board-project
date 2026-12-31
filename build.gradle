@@ -56,6 +56,7 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    environment 'JWT_SECRET', 'test-only-secret-key-0123456789-abcdef'
 }
 
 // 배포용 jar에서 로컬 개발 전용 설정을 제거

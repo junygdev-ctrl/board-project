@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]  # merge한 뒤 실제 main을 테스트
+  pull_request:  # 브랜치와 main을 미리 합쳐 본 결과를 테스트
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: ./gradlew test
