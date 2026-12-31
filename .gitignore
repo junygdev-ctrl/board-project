@@ -104,3 +104,5 @@ docs/postman/board-project.postman_environment.json
 # Syncthing
 .stignore
 .stfolder/
+
+*.p12
