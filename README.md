@@ -132,6 +132,7 @@ application.yaml        공통 설정 + 로컬 기본값 (H2 인메모리)
 | `DB_NAME` | 데이터베이스 이름 |
 | `DB_PASSWORD` | `board_user` 계정 비밀번호 |
 | `JWT_SECRET` | 로컬과 동일, 32자 이상 |
+| `APP_COOKIE_SECURE` | 선택, 기본값 `false`. HTTPS로 서비스할 때 `true`로 설정하면 `refresh` 쿠키에 `Secure` 속성 추가. HTTP에서 `true`면 브라우저가 쿠키를 제대로 주고받지 않아 토큰 재발급 실패 |
 
 DB 사용자 이름은 `board_user`로 고정. MySQL에 데이터베이스와 계정을 미리 생성 필요.
 
