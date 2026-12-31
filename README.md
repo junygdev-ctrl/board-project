@@ -2,7 +2,16 @@
 
 JWT 인증 기반의 게시판 REST API 서버. 회원가입·로그인 후 게시글 작성, 조회, 검색, 수정, 삭제 가능. Thymeleaf 화면이 같은 API를 호출.
 
-<!-- TODO: 스크린샷 -->
+## 화면
+
+### 게시글 목록
+![게시글 목록](docs/images/list.png)
+
+### 내 게시글
+![내 게시글](docs/images/my-posts.png)
+
+### 로그인·회원가입
+![로그인](docs/images/login.png)
 
 ### 만든 이유
 
