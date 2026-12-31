@@ -582,13 +582,14 @@
                             </div>
                             <button type="submit" class="btn-submit">회원가입</button>
                         </form>
+
+                        <div class="info-text">
+                            <p>이미 계정이 있으신가요?
+                                <button type="button" onclick="switchTab(event,'login')">로그인 하기</button>
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="info-text">
-                        <p>이미 계정이 있으신가요?
-                            <button type="button" onclick="switchTab(event,'login')">로그인 하기</button>
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -657,10 +658,7 @@
         const panel = document.getElementById(tabName);
         if (panel) panel.classList.add('active');
 
-        let btn = e.currentTarget || e.target;
-
-
-        if (btn && btn.closest) btn = btn.closest('.tab-btn') || btn;
+        const btn = document.getElementById(tabName + '-tab');
         if (btn) {
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
