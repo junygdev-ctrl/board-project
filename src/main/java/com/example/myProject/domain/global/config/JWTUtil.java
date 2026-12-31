@@ -9,6 +9,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class JWTUtil {
@@ -34,10 +35,11 @@ public class JWTUtil {
 
     /**
      * JWT 생성 메서드
-     * - id, name, username, role(권한), 만료 시간(expiredMs)을 포함한 JWT 발급
+     * - 일련번호(jti), id, name, username, role(권한), 만료 시간(expiredMs)을 포함한 JWT 발급
      */
     public String createJwt(String category, Long id, String name, String username, String role, Long expiredMs) {
         return Jwts.builder()
+                .id(UUID.randomUUID().toString()) // 토큰마다 다른 일련번호(jti). 같은 초에 발급해도 서로 다른 토큰이 됨
                 .claim("category", category)
                 .claim("id", String.valueOf(id))
                 .claim("name", name)
