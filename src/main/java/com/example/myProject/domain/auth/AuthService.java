@@ -42,7 +42,10 @@ public class AuthService {
 
         }
 
-        if (!refreshRepository.existsByRefresh(refresh)) {
+        // 기존 refresh를 삭제하고, 삭제된 행이 없으면 이미 사용된 토큰으로 판단
+        int delete = refreshRepository.deleteByRefresh(refresh);
+
+        if (delete == 0) {
             throw new InvalidRefreshTokenException("유효하지 않은 refresh 토큰입니다.");
         }
 
@@ -54,8 +57,7 @@ public class AuthService {
         String newAccess = jwtUtil.createJwt("access", id, name, username, role, JwtConstants.ACCESS_EXPIRED_MS);
         String newRefresh = jwtUtil.createJwt("refresh", id, name, username, role, JwtConstants.REFRESH_EXPIRED_MS);
 
-        // Rotation: 기존 refresh 폐기 후 새 refresh 저장 (옛 토큰 재사용 차단)
-        refreshRepository.deleteByRefresh(refresh);
+        // Rotation: 기존 refresh는 이전에 삭제함. 새로운 refresh 저장 (옛 토큰 재사용 차단)
         saveRefresh(name, username, newRefresh);
 
         return new ReissuedTokens(newAccess, newRefresh);

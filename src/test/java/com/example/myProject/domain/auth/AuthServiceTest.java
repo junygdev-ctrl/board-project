@@ -58,12 +58,12 @@ class AuthServiceTest {
     @DisplayName("DB에 없는 refresh이면 InvalidRefreshTokenException이 발생하고 저장·삭제는 일어나지 않는다")
     void reissue_refreshNotInDb_throwsException() {
         String refresh = createRefresh(60_000L);
-        when(refreshRepository.existsByRefresh(refresh)).thenReturn(false);
+        when(refreshRepository.deleteByRefresh(refresh)).thenReturn(0);
 
         assertThatThrownBy(() -> authService.reissueTokens(refresh))
                 .isInstanceOf(InvalidRefreshTokenException.class);
 
-        verify(refreshRepository, never()).deleteByRefresh(any());
+        verify(refreshRepository).deleteByRefresh(any());
         verify(refreshRepository, never()).save(any());
     }
 
@@ -71,7 +71,7 @@ class AuthServiceTest {
     @DisplayName("정상 refresh이면 새 토큰 쌍을 반환하고, 기존 refresh를 삭제한 뒤 새 refresh를 저장한다")
     void reissue_validRefresh_rotatesTokens() {
         String refresh = createRefresh(60_000L);
-        when(refreshRepository.existsByRefresh(refresh)).thenReturn(true);
+        when(refreshRepository.deleteByRefresh(refresh)).thenReturn(1);
 
         ReissuedTokens tokens = authService.reissueTokens(refresh);
 
