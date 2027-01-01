@@ -120,6 +120,37 @@ class PostUpdateTest {
         verifyNoInteractions(postService);
     }
 
+    @Test
+    @DisplayName("수정 시 본문이 10,000자를 초과하면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
+    void update_contentTooLong_returnsBadRequest() throws Exception {
+        // given
+        String body = updateBody("수정 제목", "가".repeat(10_001));
+
+        // when & then
+        mockMvc.perform(put(POST_URL)
+                        .with(loginAs(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("내용은 10,000자 이내여야 합니다."));
+
+        verifyNoInteractions(postService);
+    }
+
+    @Test
+    @DisplayName("수정 시 본문이 정확히 10,000자이면 200 OK를 반환한다")
+    void update_contentAtMaxLength_returnsOk() throws Exception {
+        // given
+        String body = updateBody("수정 제목", "가".repeat(10_000));
+
+        // when & then
+        mockMvc.perform(put(POST_URL)
+                        .with(loginAs(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+    }
+
     private String updateBody(String title, String content) {
         return """
                 {

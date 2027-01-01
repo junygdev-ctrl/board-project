@@ -16,6 +16,7 @@ public class PostUpdateDto {
 
 
     @NotBlank(message = "내용은 필수입니다.")
+    @Size(max = 10_000, message = "내용은 10,000자 이내여야 합니다.")
     private String content;
 
     public PostUpdateDto(String title, String content) {
