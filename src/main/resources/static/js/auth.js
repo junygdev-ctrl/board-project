@@ -108,6 +108,11 @@ async function logout() {
     window.location.href = '/login';
 }
 
+// "2027-01-01T12:00:00.123456" 형식을 "2027-01-01 12:00"으로 변환
+function formatDateTime(value) {
+    return value ? value.slice(0, 16).replace('T', ' ') : '';
+}
+
 async function readMessage(res) {
     const text = await res.text();
     try {

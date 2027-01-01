@@ -35,6 +35,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 게시글 CRUD (수정·삭제는 작성자 본인만 가능)
 - [x] 게시글 목록 페이징 (10개씩, 최신순), 제목·작성자 이름 검색
 - [x] 내 게시글 목록
+- [x] 게시글 작성일·수정일 자동 기록 (JPA Auditing)
 - [x] JWT 시크릿과 DB 비밀번호를 환경변수로 분리
 - [x] 회원가입 API 테스트
 - [x] 회원가입 동시성 테스트 (같은 아이디로 10개 스레드 동시 가입)
@@ -46,6 +47,7 @@ Spring 기반 백엔드를 직접 만들어 보면서 익히기 위해, 간단�
 - [x] 게시글·인가 규칙 API 테스트
 - [x] 게시글 목록 조회 API 테스트 (페이징·최신순, 제목·작성자 이름 검색)
 - [x] 내 게시글 목록 API 테스트 (본인 글만 조회, 검색 시 다른 사람 글 제외)
+- [x] 게시글 작성일·수정일 API 테스트
 - [x] 목록 조회 N+1 쿼리 개선
 - [x] 배포 환경 MySQL 전환 (`prod` 프로필)
 
@@ -165,10 +167,12 @@ CREATE TABLE member (
 );
 
 CREATE TABLE post (
-    id        BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    title     VARCHAR(100) NOT NULL,
-    content   TEXT         NOT NULL,
-    member_id BIGINT,
+    id         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title      VARCHAR(100) NOT NULL,
+    content    TEXT         NOT NULL,
+    member_id  BIGINT,
+    created_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     FOREIGN KEY (member_id) REFERENCES member (id)
 );
 
@@ -181,11 +185,21 @@ CREATE TABLE refresh_entity (
 );
 ```
 
+`post` 테이블을 이미 만들어 둔 경우, **새 jar를 실행하기 전에** 아래 SQL로 작성일·수정일 컬럼 추가. 기존 글의 두 시각은 SQL을 실행한 시각으로 채워짐.
+
+```sql
+ALTER TABLE post
+    ADD COLUMN created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    ADD COLUMN updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6);
+```
+
+작성일·수정일은 서버 시간대로 기록되므로, 서버가 UTC여도 한국 시각으로 남도록 `-Duser.timezone=Asia/Seoul` 지정.
+
 빌드 후 실행. 배포용 jar에는 로컬 전용 설정 `application-local.yaml` 미포함.
 
 ```bash
 ./gradlew bootJar
-java -jar build/libs/myProject-0.0.1-SNAPSHOT.jar
+java -Duser.timezone=Asia/Seoul -jar build/libs/myProject-0.0.1-SNAPSHOT.jar
 ```
 
 </details>
@@ -284,6 +298,8 @@ erDiagram
         varchar title "NOT NULL, 최대 100자"
         text content "NOT NULL"
         bigint member_id FK
+        datetime created_at "작성 시각"
+        datetime updated_at "마지막 수정 시각"
     }
     REFRESH_ENTITY {
         bigint id PK

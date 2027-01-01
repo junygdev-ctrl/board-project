@@ -48,6 +48,7 @@
                         <th>번호</th>
                         <th>제목</th>
                         <th>작성자</th>
+                        <th>작성일</th>
                         <th>삭제</th>
                     </tr>
                     </thead>
@@ -102,6 +103,10 @@
             const writerTd = document.createElement('td');
             writerTd.textContent = post.writerName;
 
+            const dateTd = document.createElement('td');
+            dateTd.className = 'date';
+            dateTd.textContent = formatDateTime(post.createdAt);
+
             const deleteTd = document.createElement('td');
             const deleteBtn = document.createElement('button');
             deleteBtn.textContent = '게시글 삭제';
@@ -109,7 +114,7 @@
             deleteBtn.addEventListener('click', () => deletePost(post.id));
             deleteTd.appendChild(deleteBtn);
 
-            tr.append(idTd, titleTd, writerTd, deleteTd);
+            tr.append(idTd, titleTd, writerTd, dateTd, deleteTd);
             tbody.appendChild(tr);
         });
 
