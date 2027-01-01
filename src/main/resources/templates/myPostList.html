@@ -49,6 +49,7 @@
                 <tr>
                     <th>번호</th>
                     <th>제목</th>
+                    <th>작성일</th>
                     <th>관리</th>
                 </tr>
                 </thead>
@@ -103,6 +104,10 @@
             link.textContent = post.title;
             titleTd.appendChild(link);
 
+            const dateTd = document.createElement('td');
+            dateTd.className = 'date';
+            dateTd.textContent = formatDateTime(post.createdAt);
+
             const actionTd = document.createElement('td');
 
             const updateBtn = document.createElement('button');
@@ -118,7 +123,7 @@
             deleteBtn.addEventListener('click', () => deletePost(post.id));
 
             actionTd.append(updateBtn, deleteBtn);
-            tr.append(idTd, titleTd, actionTd);
+            tr.append(idTd, titleTd, dateTd, actionTd);
             tbody.appendChild(tr);
         });
 

@@ -26,6 +26,8 @@
             <div class="detail-meta">
                 <div><span class="field-label">작성자</span> <strong id="post-writer">작성자명</strong></div>
                 <div><span class="field-label">게시글 번호</span> <span id="post-id">1</span></div>
+                <div><span class="field-label">작성일</span> <span id="post-created-at"></span></div>
+                <div id="post-updated" hidden><span class="field-label">수정일</span> <span id="post-updated-at"></span></div>
             </div>
         </header>
 
@@ -60,6 +62,11 @@
         document.getElementById('post-writer').textContent = post.name;
         document.getElementById('post-id').textContent = post.id;
         document.getElementById('post-content').textContent = post.content;
+        document.getElementById('post-created-at').textContent = formatDateTime(post.createdAt);
+
+        // 한 번도 수정하지 않은 글은 두 시각이 같으므로 수정일을 숨김 (hidden: true면 요소를 화면에서 감추는 HTML 속성)
+        document.getElementById('post-updated-at').textContent = formatDateTime(post.updatedAt);
+        document.getElementById('post-updated').hidden = post.updatedAt === post.createdAt;
     }
 
     loadPost();

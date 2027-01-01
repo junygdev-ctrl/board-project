@@ -204,6 +204,7 @@ tbody tr:hover { background: #fdf9f7; }
 
 td:first-child { width: 80px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
 td a:hover { color: var(--orange); }
+td.date { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 .pagination { display: flex; justify-content: center; margin-top: 24px; }
 .pagination .detail-actions { display: flex; gap: 10px; }
