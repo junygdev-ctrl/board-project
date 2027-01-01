@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PostController.class)
@@ -75,6 +76,22 @@ public class PostCreateTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(postService);
+    }
+
+    @Test
+    @DisplayName("본문이 10,000자를 초과하면 400 Bad Request와 메시지를 반환하고 서비스는 호출되지 않는다")
+    void create_post_contentTooLong_returnsBadRequest() throws Exception {
+        // given
+        String body = postCreateBody("testTitle", "가".repeat(10_001));
+
+        // when & then
+        mockMvc.perform(post(POST_CREATE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("내용은 10,000자 이내여야 합니다."));
 
         verifyNoInteractions(postService);
     }
