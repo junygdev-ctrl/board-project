@@ -42,25 +42,6 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom {
     }
 
     @Override
-    public Page<Post> searchByUserId(Long memberId, Pageable pageable) {
-        List<Post> myPostList = queryFactory
-                .selectFrom(post)
-                .where(isMemberIdEq(memberId))
-                .orderBy(post.id.desc())
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .fetch();
-
-        Long total = queryFactory
-                .select(post.count())
-                .from(post)
-                .where(isMemberIdEq(memberId))
-                .fetchOne();
-
-        return new PageImpl<>(myPostList, pageable, total != null ? total : 0L);
-    }
-
-    @Override
     public Page<Post> searchByKeywordAndUserId(String keyword, Long memberId, Pageable pageable) {
         List<Post> myPostList = queryFactory
                 .selectFrom(post)
