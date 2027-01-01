@@ -65,7 +65,6 @@ public class SecurityConfig {
                         .requestMatchers("/css/**", "/js/**", "/favicon.ico", "/h2-console/**", "/error").permitAll()
                         .requestMatchers("/board/**").permitAll()
 
-                        .requestMatchers("/admin").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
 
                 // ExceptionTranslationFilter가 authenticationEntryPoint를 호출하면 401 반환

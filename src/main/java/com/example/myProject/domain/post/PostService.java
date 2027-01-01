@@ -56,10 +56,6 @@ public class PostService {
         post.update(postUpdateDto.getTitle(), postUpdateDto.getContent());
     }
 
-    public Page<Post> getPostList(Pageable pageable) {
-        return postRepository.findAll(pageable);
-    }
-
     @Transactional
     public void deletePost(Long memberId, Long id) {
         Post post = findById(id);

@@ -1,6 +1,5 @@
 package com.example.myProject.domain.member.dto;
 
-import com.example.myProject.domain.member.Member;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -26,17 +25,6 @@ public class MemberCreateDto {
     )
     @NotBlank(message = "비밀번호를 설정해주세요.")
     private String password;
-
-
-    // "내 정보" 화면에 렌더링
-    public MemberCreateDto from(Member member) {
-        return new MemberCreateDto(
-                member.getName(),
-                member.getUsername(),
-                member.getPassword()
-        );
-    }
-
 }
 
 
