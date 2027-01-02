@@ -251,14 +251,14 @@ sequenceDiagram
         S-->>B: 401
         B->>S: POST /api/auth/reissue (refresh 쿠키)
         Note over S: 서명, 만료 확인
-        S->>D: Refresh 토큰 존재 확인
-        D-->>S: 확인 결과
-        alt 재발급 성공
-            S->>D: 기존 Refresh 삭제, 새 Refresh 저장 (Rotation)
+        S->>D: 기존 Refresh 토큰 삭제
+        D-->>S: 삭제된 행 수
+        alt 삭제된 행이 있음
+            S->>D: 새 Refresh 토큰 저장 (Rotation)
             S-->>B: 200 (새 Access 헤더, 새 Refresh 쿠키)
             B->>S: 원래 요청 재시도 (새 Access 토큰)
             S-->>B: API 응답
-        else 재발급 실패
+        else 삭제된 행이 없음 (이미 사용된 토큰) 또는 검증 실패
             S-->>B: 401
             Note over B: Access 토큰 삭제 후 /login 이동
         end
@@ -399,7 +399,7 @@ erDiagram
 
 - 문제: Refresh 토큰은 7일간 유효해서, 탈취되면 그 기간 동안 공격자가 계속 Access 토큰을 새로 발급받을 수 있음.
 - 원인: JWT는 서명과 만료 시각만 검사하므로, 서버는 이미 사용된 토큰인지 구분 불가.
-- 해결: 로그인 시 Refresh 토큰을 DB(`refresh_entity`)에 저장. `AuthService.reissueTokens`에서 서명·만료 검사 후 DB 존재 여부까지 확인하고, 기존 토큰을 삭제한 뒤 새 토큰을 저장.
+- 해결: 로그인 시 Refresh 토큰을 DB(`refresh_entity`)에 저장. `AuthService.reissueTokens`에서 서명·만료 검사 후 기존 토큰을 먼저 삭제하고, 삭제된 행이 없으면 이미 사용된 토큰으로 판단해 거부. 삭제된 행이 있을 때만 새 토큰을 저장. 존재 확인과 삭제를 나누면 같은 토큰의 동시 요청이 모두 확인을 통과할 수 있어, 삭제 결과 하나로 판단. 같은 초에 발급한 토큰끼리 문자열이 같아지지 않도록 `jti`(UUID)도 추가.
 - 결과: 한 번 사용한 Refresh 토큰으로 다시 요청하면 401 반환. 프론트(`auth.js`)는 여러 요청이 동시에 401을 받아도 진행 중인 재발급 요청 하나를 공유해, 두 번째 재발급이 이미 삭제된 토큰으로 실패하는 문제를 방지.
 
 ### 회원가입 동시 요청 시 아이디 중복
