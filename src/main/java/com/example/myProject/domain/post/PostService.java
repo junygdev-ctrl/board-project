@@ -20,18 +20,15 @@ public class PostService {
     private final PostRepository postRepository;
     private final MemberRepository memberRepository;
 
-    @Transactional
     public Post findById(Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new PostNotFoundException("게시글이 없습니다."));
     }
 
-    @Transactional
     public Page<Post> searchPostListByKeyword(String keyword, Pageable pageable) {
         return postRepository.searchByKeyword(keyword, pageable);
     }
 
-    @Transactional
     public Page<Post> searchPostListByUserId(String keyword, Long memberId, Pageable pageable) {
         return postRepository.searchByKeywordAndUserId(keyword, memberId, pageable);
     }
